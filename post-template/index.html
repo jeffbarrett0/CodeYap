@@ -51,6 +51,7 @@
   .badge{width:calc(var(--name-size)*.95);height:calc(var(--name-size)*.95);flex:none}
   .handle{font-size:var(--handle-size);color:var(--muted);line-height:1.2}
 
+  .title{font-size:calc(var(--body-size)*1.45);font-weight:800;line-height:1.15;letter-spacing:.3px;margin-bottom:.4em;text-align:var(--body-align)}
   .body{font-size:var(--body-size);line-height:var(--body-line);font-weight:400;letter-spacing:-.1px;text-align:var(--body-align)}
   .body p+p{margin-top:.75em}
 
@@ -80,6 +81,7 @@
         <div class="handle" id="handle"></div>
       </div>
     </div>
+    <div class="title" id="title"></div>
     <div class="body" id="text"></div>
     <div class="video" id="video"><div class="ph" id="ph">VIDEO ALANI</div></div>
     <div class="btn-slot" id="btn-slot"></div>
@@ -96,16 +98,19 @@
 <script>
   /* ====== ICERIK (her gonderide sadece burayi degistir) ====== */
   const CONFIG = {
+    title:  "SKANDAL!",   // istege bagli kalin baslik (bos ise gorunmez)
     name:   "berk",
     handle: "@berkalog",
     avatar: "avatar.webp",   // profil foto yolu (bos ise gri placeholder)
     video:  "clip.mp4",   // video yolu (bos ise placeholder)
     text:
-`Kerem Aktürkoğlu sniper ile vuruluyor, fenerbahçeli haramzadeler penaltı bekliyor.`
+`Levent Mercan rakibine dirsek atmasına rağmen hakem fenerbahçeli olduğu için oyuncuya kırmızı kart veremedi!`
   };
 
   document.getElementById('name').textContent   = CONFIG.name;
   document.getElementById('handle').textContent = CONFIG.handle;
+  const titleEl = document.getElementById('title');
+  if (CONFIG.title) titleEl.textContent = CONFIG.title; else titleEl.remove();
   const textEl = document.getElementById('text');
   CONFIG.text.split(/\n\s*\n/).forEach(t => { const p = document.createElement('p'); p.textContent = t.trim(); textEl.appendChild(p); });
   const RENDER = new URLSearchParams(location.search).has('render');
