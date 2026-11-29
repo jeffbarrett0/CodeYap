@@ -14,6 +14,8 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
 - Video alani klibin kendi en-boy oranina uyar (`make-post.sh` -> `?ar=`), kirpma olmaz; cok dikey kliplerde yukseklik 640px ile sinirlanir.
 - Efekt sesleri (buton, gecis) once kendi basina sinirlanir (`alimiter`), sonra karisir: yuksek sesli kliplerde ana ses ezilmez.
 
+- **Tekrar:** Kullanici klibin tekrar etmesini isterse `LOOPS=2 ./build.sh` (klip 2 kez oynar; kapakla birlikte: `LOOPS=2 COVER=cover.webp ./build.sh`). Gonderiye ozeldir, sormadan kullanma.
+
 ## Degismez kurallar
 - **Guvenli alan:** ust 230px, alt 430px, sag/sol 130px bos. Reels/TikTok/Shorts arayuzu bu bolgeleri kapatir. Icerik ortada, kucuk yazi (32px).
 - **Outro:** `outro.mp4` HER gonderinin en sonuna eklenir (kullanici istedi).
