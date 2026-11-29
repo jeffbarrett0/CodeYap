@@ -9,6 +9,8 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
    Konumlar `render.js` ile `layout.json`'a yazilir; buton ve video yeri elle hesaplanmaz.
 
 ## Not
+- **Kapak:** Kullanici bir kapak gorseli verirse `COVER=cover.webp ./build.sh` ile videonun ILK karesine konur (`add-cover.sh`, 1 kare ~33 ms; sure ve ses degismez).
+  Kapak gonderiye ozeldir: yeni gonderide kullanici yeni kapak vermediyse `COVER` kullanma (eski `cover.webp`'yi tekrar koyma).
 - Video alani klibin kendi en-boy oranina uyar (`make-post.sh` -> `?ar=`), kirpma olmaz; cok dikey kliplerde yukseklik 640px ile sinirlanir.
 - Efekt sesleri (buton, gecis) once kendi basina sinirlanir (`alimiter`), sonra karisir: yuksek sesli kliplerde ana ses ezilmez.
 
