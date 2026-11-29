@@ -20,7 +20,7 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
 - **Gecis sesi:** `transition.mp4` (sadece ses kullanilir) HER gonderide iki yerde calar: video bitip outro'ya gecerken VE outro biterken (ses tam videonun bitisinde biter). Sesin vurgu ani (0,55. sn) kesim anina hizalanir (`PEAK`),
   ses seviyesi videonun ortalama seviyesine (LUFS) gore otomatik esitlenir. Hepsi `add-outro.sh` icinde.
 - **YouTube butonu:** `youtube-button.mp4` (yesil perde, 4K) -> `prep-button.sh` ile yesili silinip `youtube-button.mov` (640px genislik) yapilir.
-  Video basladiktan **1. saniyede** oynar, sonra **her 30 saniyede** bir (1, 31, 61...). 5 sn'lik animasyon sigmiyorsa eklenmez.
+  Video basladiktan **1. saniyede** oynar, sonra **her 30 saniyede** bir (1, 31, 61...). Video cok kisaysa (5 sn'lik animasyon sigmiyorsa) ILK buton kisaltilir (en az 2,5 sn varsa) ve sonunda 0,25 sn'lik fade ile kaybolur; sonraki tekrarlar sadece tam sigiyorsa eklenir.
   Buton videonun **ustune degil ALTINA** gelir (`.btn-slot`), videoyu kapatmaz. Boyutu `--btn-w` ile ayarlanir (su an 640px).
   Butonun sesi videonun ortalama ses seviyesinden (LUFS) **10 dB KISIK** olacak sekilde otomatik ayarlanir (`QUIETER_DB`); sabit ses seviyesi KULLANMA.
   Buton outro'da calmaz (outro eklenmeden once uygulanir).
