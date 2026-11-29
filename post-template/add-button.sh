@@ -48,7 +48,7 @@ for i in $(seq 0 $((N-1))); do
   INPUTS+=(-i "$BTN")
   FC+="[$n:v]setpts=PTS-STARTPTS+${t}/TB[b$n];"
   FC+="${V}[b$n]overlay=${X}:${Y}:eof_action=pass:repeatlast=0[v$n];"
-  FC+="[$n:a]volume=${GAIN}dB,adelay=${ms}|${ms}[a$n];"
+  FC+="[$n:a]volume=${GAIN}dB,alimiter=limit=0.8:attack=3:release=40,adelay=${ms}|${ms}[a$n];"
   V="[v$n]"; AMIX+="[a$n]"
 done
 FC+="${AMIX}amix=inputs=$((N+1)):normalize=0:duration=first:dropout_transition=0,alimiter=limit=0.89[aout]"

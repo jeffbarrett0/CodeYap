@@ -7,7 +7,7 @@ fs.mkdirSync(out, { recursive: true });
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-  await p.goto('file://' + dir + '/index.html?scale=1&render=1');
+  await p.goto('file://' + dir + '/index.html?scale=1&render=1' + (process.env.VIDEO_AR ? '&ar=' + process.env.VIDEO_AR : ''));
   await p.waitForTimeout(600);
   const L = await p.evaluate(() => {
     const r = id => { const e = document.getElementById(id).getBoundingClientRect(); return { x: e.x, y: e.y, w: e.width, h: e.height }; };

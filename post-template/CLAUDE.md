@@ -8,6 +8,10 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
 2. `./build.sh` hepsini yapar: `make-post.sh` (sablon render + klip -> `post.mp4`), `add-button.sh` (YouTube butonu -> `post-btn.mp4`), `add-outro.sh` (outro -> `post-final.mp4`).
    Konumlar `render.js` ile `layout.json`'a yazilir; buton ve video yeri elle hesaplanmaz.
 
+## Not
+- Video alani klibin kendi en-boy oranina uyar (`make-post.sh` -> `?ar=`), kirpma olmaz; cok dikey kliplerde yukseklik 640px ile sinirlanir.
+- Efekt sesleri (buton, gecis) once kendi basina sinirlanir (`alimiter`), sonra karisir: yuksek sesli kliplerde ana ses ezilmez.
+
 ## Degismez kurallar
 - **Guvenli alan:** ust 230px, alt 430px, sag/sol 130px bos. Reels/TikTok/Shorts arayuzu bu bolgeleri kapatir. Icerik ortada, kucuk yazi (32px).
 - **Outro:** `outro.mp4` HER gonderinin en sonuna eklenir (kullanici istedi).

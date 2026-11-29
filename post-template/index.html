@@ -101,13 +101,7 @@
     avatar: "avatar.webp",   // profil foto yolu (bos ise gri placeholder)
     video:  "clip.mp4",   // video yolu (bos ise placeholder)
     text:
-`Galatasaray altyapısında uzun bir aradan sonra pozitif şeyler oluyor.
-
-Eyüp Karasu, Ada Yüzgeç, Cihan Akgün, Furkan Koçak ve daha altyapıdan çıkıp Galatasaray'da uzun yıllar iz bırakabilecek nice gencimiz yetişiyor.
-
-Taraftar olarak çocuklarımızı maçlara giderek & sosyal medya üzerinden elimizden geldiğince desteklememiz gerekiyor.
-
-Ayrıca bu sistemde en büyük pay Fatih Demircan ve teknik direktör Alparslan Erdem'de onları da tebrik etmemiz lazım.`
+`Hakemler tarafından kollanıp zirve yarışında tutulan, sözde efendi olup her türlü pisliği yapan beşiktaş’ın bu sezon nasıl kollandığını gelin birlikte izleyelim.`
   };
 
   document.getElementById('name').textContent   = CONFIG.name;
@@ -129,6 +123,16 @@ Ayrıca bu sistemde en büyük pay Fatih Demircan ve teknik direktör Alparslan 
     document.getElementById('ph').remove();
   }
   if (RENDER) { const ph=document.getElementById('ph'); if (ph) ph.remove(); document.getElementById('video').style.background='#000'; }
+
+  /* video alani klibin kendi oranina uyar (make-post.sh ?ar=genislik/yukseklik gecirir) */
+  (function(){
+    const ar = parseFloat(new URLSearchParams(location.search).get('ar')) || 16/9;
+    const MAX_W = 820, MAX_H = 640;
+    const v = document.getElementById('video');
+    v.style.aspectRatio = String(ar);
+    v.style.width = Math.min(MAX_W, MAX_H * ar) + 'px';
+    v.style.alignSelf = 'center';
+  })();
 
   /* ekrana sigdir (kayit/ekran goruntusu icin ?scale=1 ekle) */
   function fit(){
