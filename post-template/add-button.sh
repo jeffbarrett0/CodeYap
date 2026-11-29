@@ -23,7 +23,8 @@ L_MAIN=$(lufs "$IN"); L_BTN=$(lufs "$BTN")
 GAIN=$(python3 - "$L_MAIN" "$L_BTN" "$QUIETER_DB" <<'PY'
 import sys
 m,b,q=float(sys.argv[1]),float(sys.argv[2]),float(sys.argv[3])
-g=0.0 if m<-60 or b<-60 else max(-30.0,min(30.0,m-b-q))
+m=-16.0 if m<-60 else m          # video sessizse referans seviye: -16 LUFS
+g=0.0 if b<-60 else max(-30.0,min(30.0,m-b-q))
 print(f"{g:.2f}")
 PY
 )

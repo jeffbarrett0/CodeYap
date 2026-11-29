@@ -17,6 +17,7 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
 - **Tekrar:** Kullanici klibin tekrar etmesini isterse `LOOPS=2 ./build.sh` (klip 2 kez oynar; kapakla birlikte: `LOOPS=2 COVER=cover.webp ./build.sh`). Gonderiye ozeldir, sormadan kullanma.
 
 - **Baslik:** Kullanici "baslik" verirse `CONFIG.title` (kalin, metnin ustunde). Vermediyse `title: ""` birak (onceki gonderinin basligi kalmasin).
+- **Sessiz video:** `MUSIC=none ./build.sh` klibin sesini tamamen siler. Video sessizken buton ve gecis sesleri -16 LUFS referans seviyesine gore ayarlanir. Gecis sesi seviyesi butonsuz ana videodan (`REF=post.mp4`) olculur.
 - **Muzik:** Kullanici klibin sesini muzikle degistirmek isterse `MUSIC=tension ./build.sh` (sentezlenmis gerilim muzigi, `make-tension.py`) ya da `MUSIC=dosya.mp3`. Muzik ortalama -16 LUFS'a getirilir, klip suresine kirpilir. Gonderiye ozel.
 - **Filigran/reklam kirpma:** Klipteki logo ve bahis bannerlari ffmpeg `crop` ile kesilip `clip.mp4` olarak kaydedilir (orijinal `.build/` altinda). Kesim sinirlarini birkac kareye bakarak dogrula. Ayni klibi iki kez yuklerse (ayni goruntu) tek kullan.
 

@@ -12,13 +12,15 @@ OFFSET_DB=0         # gecis sesi, videonun ses seviyesine gore kac dB fark etsin
 
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
 lufs() { ffmpeg -hide_banner -nostats -i "$1" -vn -af ebur128=framelog=quiet -f null - 2>&1 | awk '/^ *I:/{v=$2} END{print v}'; }
-L_MAIN=$(lufs "$IN"); L_T=$(lufs transition.mp4)
+# REF: ses seviyesinin olculecegi video (butonsuz ana video); verilmezse IN kullanilir
+L_MAIN=$(lufs "${REF:-$IN}"); L_T=$(lufs transition.mp4)
 ODUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 outro.mp4)
 TDUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 transition.mp4)
 read -r GAIN MS MS2 < <(python3 - "$L_MAIN" "$L_T" "$OFFSET_DB" "$DUR" "$PEAK" "$ODUR" "$TDUR" <<'PY'
 import sys
 m,t,o,d,p,od,td=map(float,sys.argv[1:])
-g=0.0 if m<-60 or t<-60 else max(-30.0,min(30.0,m-t+o))
+m=-16.0 if m<-60 else m          # video sessizse referans seviye: -16 LUFS
+g=0.0 if t<-60 else max(-30.0,min(30.0,m-t+o))
 print(f"{g:.2f}", int(max(0,(d-p))*1000), int(max(0,(d+od-td))*1000))
 PY
 )

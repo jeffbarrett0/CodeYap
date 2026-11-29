@@ -3,6 +3,7 @@
 # Istege bagli (gonderiye ozel, ortam degiskeni):
 #   LOOPS=2        klip 2 kez oynasin
 #   MUSIC=tension  klibin sesi yerine sentezlenmis gerilim muzigi (veya MUSIC=dosya.mp3 kendi muzigin)
+#   MUSIC=none     klibin sesi tamamen silinir (sessiz video; buton/gecis sesleri yine calar)
 set -euo pipefail
 cd "$(dirname "$0")"
 # klibin en-boy orani: video alani buna gore sekillenir
@@ -17,7 +18,12 @@ DURV=$(python3 -c "print(round($CD*$LOOPS,3))")
 lufs() { ffmpeg -hide_banner -nostats -i "$1" -vn -af ebur128=framelog=quiet -f null - 2>&1 | awk '/^ *I:/{v=$2} END{print v}'; }
 INPUTS=(-loop 1 -i .build/base.png -stream_loop $((LOOPS-1)) -i clip.mp4 -loop 1 -i .build/mask.png)
 AFILTER=""; AMAP="1:a"
-if [ -n "${MUSIC:-}" ]; then
+if [ "${MUSIC:-}" = "none" ]; then
+  INPUTS+=(-f lavfi -i anullsrc=r=48000:cl=stereo)
+  AFILTER=";[3:a]atrim=0:${DURV},asetpts=PTS-STARTPTS[am]"
+  AMAP="[am]"
+  echo "Ses: tamamen sessiz" >&2
+elif [ -n "${MUSIC:-}" ]; then
   if [ "$MUSIC" = "tension" ]; then ./make-music.sh "$DURV" .build/music.wav; MFILE=.build/music.wav; else MFILE="$MUSIC"; fi
   TARGET=-16                                   # muzik, ortalama bu ses seviyesine (LUFS) getirilir
   G=$(python3 -c "print(round($TARGET-float('$(lufs "$MFILE")'),2))")

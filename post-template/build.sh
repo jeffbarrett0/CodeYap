@@ -7,8 +7,8 @@ cd "$(dirname "$0")"
 ./make-post.sh
 ./add-button.sh post.mp4 post-btn.mp4
 if [ -n "${COVER:-}" ]; then
-  ./add-outro.sh post-btn.mp4 post-nocover.mp4
+  REF=post.mp4 ./add-outro.sh post-btn.mp4 post-nocover.mp4
   ./add-cover.sh post-nocover.mp4 "$COVER" post-final.mp4
 else
-  ./add-outro.sh post-btn.mp4 post-final.mp4
+  REF=post.mp4 ./add-outro.sh post-btn.mp4 post-final.mp4
 fi
