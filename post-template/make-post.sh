@@ -13,6 +13,10 @@ VIDEO_AR=$AR node render.js
 read -r VX VY VW VH < <(python3 -c "import json;v=json.load(open('layout.json'))['video'];print(v['x'],v['y'],v['w'],v['h'])")
 
 LOOPS=${LOOPS:-1}
+# Klibe HER gonderide uygulanan gorsel ayar (editor olceginde +8 / +8). Yazi ve profil alani etkilenmez.
+CONTRAST=${CONTRAST:-8}; SHARPNESS=${SHARPNESS:-8}
+CONTRAST_F=$(python3 -c "print(round(1+$CONTRAST/100,3))")      # +8 -> x1.08
+SHARP_AMT=$(python3 -c "print(round($SHARPNESS*0.05,2))")      # +8 -> unsharp miktari 0.40 (5x5)
 CD=$(ffprobe -v error -show_entries format=duration -of csv=p=0 clip.mp4)
 DURV=$(python3 -c "print(round($CD*$LOOPS,3))")
 
@@ -38,6 +42,6 @@ fi
 
 ffmpeg -y -v error "${INPUTS[@]}" -filter_complex \
 "[2:v]scale=${VW}:${VH},format=gray[m];\
-[1:v]scale=${VW}:${VH}:force_original_aspect_ratio=increase:flags=lanczos,crop=${VW}:${VH},fps=30,format=yuva420p[vv];\
+[1:v]scale=${VW}:${VH}:force_original_aspect_ratio=increase:flags=lanczos,crop=${VW}:${VH},eq=contrast=${CONTRAST_F},unsharp=5:5:${SHARP_AMT}:5:5:0,fps=30,format=yuva420p[vv];\
 [vv][m]alphamerge[va];[0:v][va]overlay=${VX}:${VY}:shortest=1,format=yuv420p[o]${AFILTER}" \
   -map "[o]" -map "${AMAP}" -t "$DURV" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 160k -movflags +faststart post.mp4

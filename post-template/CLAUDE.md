@@ -27,6 +27,7 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
   Ayni klibi iki kez yuklerse (ayni goruntu) tek kullan. Dosya adindaki hash ayniysa ayni klip.
 
 ## Degismez kurallar
+- **Gorsel ayar:** HER gonderide klibe +8 contrast ve +8 sharpness uygulanir (`make-post.sh`: `CONTRAST=8 SHARPNESS=8` -> `eq=contrast=1.08`, `unsharp` 5x5 miktar 0.40). Sadece klip etkilenir, yazi/profil/buton/outro etkilenmez. Kullanici degistirmek isterse bu iki degeri guncelle.
 - **Guvenli alan:** ust 230px, alt 430px, sag/sol 130px bos. Reels/TikTok/Shorts arayuzu bu bolgeleri kapatir. Icerik ortada, kucuk yazi (32px).
 - **Outro:** `outro.mp4` HER gonderinin en sonuna eklenir (kullanici istedi).
 - **Gecis sesi:** `transition.mp4` (sadece ses kullanilir) HER gonderide iki yerde calar: video bitip outro'ya gecerken VE outro biterken (ses tam videonun bitisinde biter). Sesin vurgu ani (0,55. sn) kesim anina hizalanir (`PEAK`),
