@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kullanim: ./build.sh                       -> kapaksiz
-#           COVER=cover.webp ./build.sh      -> ilk kareye kapak gorseli koyar (gonderiye ozel, istege bagli)
+#           COVER=fenerbahce ./build.sh      -> ilk kareye takim kapagi koyar (covers/: galatasaray besiktas fenerbahce trabzonspor) veya COVER=dosya.webp
 # sablon render + klip -> post.mp4 -> YouTube butonu -> outro + gecis sesleri -> post-final.mp4
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -9,8 +9,10 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
    Konumlar `render.js` ile `layout.json`'a yazilir; buton ve video yeri elle hesaplanmaz.
 
 ## Not
-- **Kapak:** Kullanici bir kapak gorseli verirse `COVER=cover.webp ./build.sh` ile videonun ILK karesine konur (`add-cover.sh`, 1 kare ~33 ms; sure ve ses degismez).
-  Kapak gonderiye ozeldir: yeni gonderide kullanici yeni kapak vermediyse `COVER` kullanma (eski `cover.webp`'yi tekrar koyma).
+- **Kapak (takim kapaklari, OTOMATIK):** Dort takimin kapagi `covers/` altinda kayitli: `galatasaray`, `besiktas`, `fenerbahce`, `trabzonspor` (9:16; trabzonspor 3:4 oldugu icin yanlardan hafif kirpilir, logo icerde kalir).
+  Gonderi bu takimlardan HANGISI HAKKINDAYSA (metne ve klibe bak; gonderinin konusu/hedefi o takimdir) ilgili kapak otomatik olarak videonun ILK karesine konur: `COVER=fenerbahce ./build.sh` (`add-cover.sh`, 1 kare ~33 ms; sure ve ses degismez). Kullanici her seferinde kapak gondermez.
+  Belirsiz durumlar: gonderi iki takim hakkinda esit derecede ise (ornegin derbi) kullaniciya SOR. Dort takimdan hicbiri degilse (ornegin sadece Erzurumspor) kapak koyma.
+  Kullanici ozel bir kapak gorseli verirse onu kullan (`COVER=dosya.webp`).
 - Video alani klibin kendi en-boy oranina uyar (`make-post.sh` -> `?ar=`), kirpma olmaz; cok dikey kliplerde yukseklik 640px ile sinirlanir.
 - Efekt sesleri (buton, gecis) once kendi basina sinirlanir (`alimiter`), sonra karisir: yuksek sesli kliplerde ana ses ezilmez.
 
