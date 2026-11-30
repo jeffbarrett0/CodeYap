@@ -13,7 +13,7 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
   Gonderi bu takimlardan HANGISI HAKKINDAYSA (metne ve klibe bak; gonderinin konusu/hedefi o takimdir) ilgili kapak otomatik olarak videonun ILK karesine konur: `COVER=fenerbahce ./build.sh` (`add-cover.sh`, 1 kare ~33 ms; sure ve ses degismez). Kullanici her seferinde kapak gondermez.
   Belirsiz durumlar: gonderi iki takim hakkinda esit derecede ise (ornegin derbi) kullaniciya SOR. Dort takimdan hicbiri degilse (ornegin sadece Erzurumspor) kapak koyma.
   Kullanici ozel bir kapak gorseli verirse onu kullan (`COVER=dosya.webp`).
-- Video alani klibin kendi en-boy oranina uyar (`make-post.sh` -> `?ar=`), kirpma olmaz; cok dikey kliplerde yukseklik 640px ile sinirlanir.
+- Video alani klibin kendi en-boy oranina uyar (`make-post.sh` -> `?ar=`), kirpma olmaz. Video yuksekligi guvenli alanda kalan bosluga gore OTOMATIK hesaplanir (`index.html` icindeki script): kisa metinde dikey klip buyuk olur, uzun metinde kuculur.
 - Efekt sesleri (buton, gecis) once kendi basina sinirlanir (`alimiter`), sonra karisir: yuksek sesli kliplerde ana ses ezilmez.
 
 - **Tekrar:** Kullanici klibin tekrar etmesini isterse `LOOPS=2 ./build.sh` (klip 2 kez oynar; kapakla birlikte: `LOOPS=2 COVER=cover.webp ./build.sh`). Gonderiye ozeldir, sormadan kullanma.

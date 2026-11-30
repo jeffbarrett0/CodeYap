@@ -104,7 +104,7 @@
     avatar: "avatar.webp",   // profil foto yolu (bos ise gri placeholder)
     video:  "clip.mp4",   // video yolu (bos ise placeholder)
     text:
-`fenerbahçe'nin arka bahçesi beşiktaş için yapılmış en iyi edit olabilir.`
+`“Bursaspor taraftarı beşiktaş’ı harika özetlemiş: ‘Kara Kartal şike yapar, bir ciğere vatanı satar.’”`
   };
 
   document.getElementById('name').textContent   = CONFIG.name;
@@ -129,14 +129,20 @@
   }
   if (RENDER) { const ph=document.getElementById('ph'); if (ph) ph.remove(); document.getElementById('video').style.background='#000'; }
 
-  /* video alani klibin kendi oranina uyar (make-post.sh ?ar=genislik/yukseklik gecirir) */
+  /* video alani klibin kendi oranina uyar (make-post.sh ?ar=genislik/yukseklik gecirir).
+     Yukseklik, guvenli alanda kalan bosluga gore OTOMATIK hesaplanir (kisa metinde dikey klip daha buyuk olur). */
   (function(){
     const ar = parseFloat(new URLSearchParams(location.search).get('ar')) || 16/9;
-    const MAX_W = 820, MAX_H = 640;
+    const MAX_W = 820;
     const v = document.getElementById('video');
-    v.style.aspectRatio = String(ar);
+    v.style.aspectRatio = String(ar); v.style.width = MAX_W + 'px'; v.style.alignSelf = 'center';
+    const cs = getComputedStyle(document.querySelector('.canvas'));
+    const avail = 1920 - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const top = document.querySelector('.profile').getBoundingClientRect().top;
+    const bot = document.getElementById('btn-slot').getBoundingClientRect().bottom;
+    const others = (bot - top) - v.getBoundingClientRect().height;   // video disindaki her sey
+    const MAX_H = Math.max(300, Math.min(960, avail - others));
     v.style.width = Math.min(MAX_W, MAX_H * ar) + 'px';
-    v.style.alignSelf = 'center';
   })();
 
   /* ekrana sigdir (kayit/ekran goruntusu icin ?scale=1 ekle) */
