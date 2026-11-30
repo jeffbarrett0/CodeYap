@@ -18,9 +18,13 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
 
 - **Baslik:** Kullanici "baslik" verirse `CONFIG.title` (metnin ustunde, diger paragraflar gibi NORMAL yazi; kalin/buyuk yapma, kullanici istemedi). Vermediyse `title: ""` birak (onceki gonderinin basligi kalmasin).
 - **Sessiz video:** `MUSIC=none ./build.sh` klibin sesini tamamen siler. Video sessizken buton ve gecis sesleri -16 LUFS referans seviyesine gore ayarlanir. Gecis sesi seviyesi butonsuz ana videodan (`REF=post.mp4`) olculur.
-- **Muzik:** Kullanici klibin sesini muzikle degistirmek isterse `MUSIC=tension ./build.sh` (sentezlenmis gerilim muzigi, `make-tension.py`) ya da `MUSIC=dosya.mp3`. Muzik ortalama -16 LUFS'a getirilir, klip suresine kirpilir. Gonderiye ozel.
-- **Filigran/reklam kirpma:** Klipteki logo ve bahis bannerlari ffmpeg `crop` ile kesilip `clip.mp4` olarak kaydedilir (orijinal `.build/` altinda). Kesim sinirlarini birkac kareye bakarak dogrula. Ayni klibi iki kez yuklerse (ayni goruntu) tek kullan.
-  Skor tabelasi "sansurle" denirse ffmpeg ile mozaik (`scale=iw/14:ih/14:flags=area` sonra `flags=neighbor` ile buyut, `overlay`) uygulanir; bolgeyi kare kare dogrula.
+- **Muzik:** Kullanici "gerilim muzigi ekle" derse HER ZAMAN kullanicinin verdigi muzik kullanilir: `MUSIC=tension ./build.sh` -> `tension-music.mp3` (orijinal "The Dark Night Suspense Background Music", ilk 10 sn kesilip 10. saniyeden baslar, ~87 sn). Klibin sesi yerine gecer, ortalama -16 LUFS'a getirilir, klip suresine kirpilir, 0,1 sn fade-in / 0,3 sn fade-out. Sentez muzik (`MUSIC=synth`) sadece yedek. Gonderiye ozel: istenmedikce ekleme.
+- **Sponsor / reklam / skor tabelasi (telif riskini dusurmek icin):** Kullanici "sponsoru kes" derse klipteki TUM sponsorlu grafikleri (alt banner/reklam seridi, ust-sag vb. kosedeki logo ve bahis reklamlari) KENDIN algila ve kes; "skor tabelasini blurla/sansurle" derse skor tabelasini gordugun her yerde blurla. Her seferinde kullanici koordinat vermez.
+  Arac: `python3 clean-clip.py KAYNAK.mov --sponsors --blur-scoreboard -o clip.mp4` (`--sponsors` ve `--blur-scoreboard` ayri ayri verilebilir; ust-sag logo varsayilan sagdan kesilir, `--logo-crop top` ustten).
+  Algilama `analyze-clip.py` ile yapilir (klip boyunca ornek kareler: 0,25 sn arayla sabit kalan dokulu pikseller = logo/tabela, klip boyunca ayni yerde tekrar eden sert yatay kenar = alt banner).
+  **Mutlaka gozle dogrula:** `.build/analysis.png` (bulunan kutular) ve `.build/clean_check.png` (sonuc kareleri). Kacan sey olursa `--crop W:H:X:Y` / `--blur X:Y:W:H` ile elle duzelt; algilama kacirirsa kareleri kendin incele (animasyonlu logo, farkli zamanlarda cikan bantlar).
+  Skor tabelasi blur (gaussian) ile kapatilir; kullanici "sansurle" dediyse de blur kullan (mozaik degil). Skor tabelasi sadece "blurla" denirse kapatilir; sponsor kesilirken skor tabelasini kendiliginden kesme (sagdan kirpma ile korunur).
+  Ayni klibi iki kez yuklerse (ayni goruntu) tek kullan. Dosya adindaki hash ayniysa ayni klip.
 
 ## Degismez kurallar
 - **Guvenli alan:** ust 230px, alt 430px, sag/sol 130px bos. Reels/TikTok/Shorts arayuzu bu bolgeleri kapatir. Icerik ortada, kucuk yazi (32px).

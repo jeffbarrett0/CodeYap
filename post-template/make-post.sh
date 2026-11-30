@@ -2,7 +2,8 @@
 # Kullanim: ./make-post.sh -> sablon render + klibi yuvarlak kose maskeyle yerlestir -> post.mp4
 # Istege bagli (gonderiye ozel, ortam degiskeni):
 #   LOOPS=2        klip 2 kez oynasin
-#   MUSIC=tension  klibin sesi yerine sentezlenmis gerilim muzigi (veya MUSIC=dosya.mp3 kendi muzigin)
+#   MUSIC=tension  klibin sesi yerine kullanicinin verdigi gerilim muzigi (tension-music.mp3, orijinalin 10. saniyesinden baslar)
+#   MUSIC=synth    sentezlenmis gerilim muzigi (yedek)   |   MUSIC=dosya.mp3  baska bir muzik
 #   MUSIC=none     klibin sesi tamamen silinir (sessiz video; buton/gecis sesleri yine calar)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -24,12 +25,14 @@ if [ "${MUSIC:-}" = "none" ]; then
   AMAP="[am]"
   echo "Ses: tamamen sessiz" >&2
 elif [ -n "${MUSIC:-}" ]; then
-  if [ "$MUSIC" = "tension" ]; then ./make-music.sh "$DURV" .build/music.wav; MFILE=.build/music.wav; else MFILE="$MUSIC"; fi
+  if [ "$MUSIC" = "tension" ]; then MFILE=tension-music.mp3
+  elif [ "$MUSIC" = "synth" ]; then ./make-music.sh "$DURV" .build/music.wav; MFILE=.build/music.wav
+  else MFILE="$MUSIC"; fi
   TARGET=-16                                   # muzik, ortalama bu ses seviyesine (LUFS) getirilir
   G=$(python3 -c "print(round($TARGET-float('$(lufs "$MFILE")'),2))")
   echo "Muzik: ${MFILE} | kazanc ${G} dB (hedef ${TARGET} LUFS)" >&2
   INPUTS+=(-i "$MFILE")
-  AFILTER=";[3:a]apad,atrim=0:${DURV},asetpts=PTS-STARTPTS,volume=${G}dB,alimiter=limit=0.89,afade=t=out:st=$(python3 -c "print(max(0,$DURV-0.3))"):d=0.3[am]"
+  AFILTER=";[3:a]apad,atrim=0:${DURV},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.1,volume=${G}dB,alimiter=limit=0.89,afade=t=out:st=$(python3 -c "print(max(0,$DURV-0.3))"):d=0.3[am]"
   AMAP="[am]"
 fi
 
