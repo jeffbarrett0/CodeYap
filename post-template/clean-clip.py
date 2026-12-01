@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Klipteki sponsor/reklam grafiklerini keser, skor tabelasini blurlar (telif riskini dusurmek icin).
 Kullanim:
-  python3 clean-clip.py KAYNAK [--sponsors] [--blur-scoreboard] [--logo-crop right|top] [-o clip.mp4]
+  python3 clean-clip.py KAYNAK [--sponsors] [--blur-scoreboard] [--blur-logos] [--logo-crop right|top] [-o clip.mp4]
                               [--crop W:H:X:Y] [--blur X:Y:W:H ...]      (elle mudahale / duzeltme)
 --sponsors          alt banner + kosedeki sponsor logolarini kes (otomatik algilanir: analyze-clip.py)
 --blur-scoreboard   skor tabelasini (ve altindaki 'R' gibi yayin isaretlerini) gaussian blurla
+--blur-logos        sponsor/yayin logolarini (beIN gibi) KESMEZ, gaussian blurlar ('sansurle' denince)
 --logo-crop         ust-sag logo icin: 'right' (varsayilan) sagdan kes, 'top' ustten kes
 Her zaman .build/analysis.png ve .build/clean_check.png uretir: sonucu kareler uzerinde gozle dogrula."""
 import argparse, json, os, subprocess, sys
@@ -12,6 +13,7 @@ here = os.path.dirname(os.path.abspath(__file__)); os.chdir(here)
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("-o", "--out", default="clip.mp4")
 ap.add_argument("--sponsors", action="store_true"); ap.add_argument("--blur-scoreboard", action="store_true")
+ap.add_argument("--blur-logos", action="store_true")
 ap.add_argument("--logo-crop", choices=["right","top"], default="right")
 ap.add_argument("--crop"); ap.add_argument("--blur", action="append", default=[])
 a = ap.parse_args()
@@ -43,6 +45,13 @@ if a.blur_scoreboard:
             x, y, w, h = s["kutu"]; m = 24
             x0 = 0 if x-m < 110 else x-m                      # kenara yakin tabelalar: soldaki 'R' gibi isaretler de kapansin
             blurs.append((x0, max(0,y-m), min(W,x+w+m)-x0, min(H,y+h+m)-max(0,y-m)))
+if a.blur_logos:
+    for s in an["sabit_grafikler"]:
+        if s["tur"] == "sponsor/logo":
+            x, y, w, h = s["kutu"]; m = 16
+            x0, y0 = max(0,x-m), max(0,y-m)
+            blurs.append((x0, y0, min(W,x+w+m)-x0, min(H,y+h+m)-y0))
+    if not any(s["tur"] == "sponsor/logo" for s in an["sabit_grafikler"]): notes.append("UYARI: logo otomatik bulunamadi, --blur X:Y:W:H ile elle ver")
 for b in a.blur:
     x, y, w, h = [int(v) for v in b.split(":")]; blurs.append((x,y,w,h)); notes.append(f"elle blur {b}")
 if a.blur_scoreboard and not blurs: notes.append("UYARI: skor tabelasi otomatik bulunamadi, --blur X:Y:W:H ile elle ver")
