@@ -4,6 +4,7 @@
 #   LOOPS=2        klip 2 kez oynasin
 #   MUSIC=tension  klibin sesi yerine kullanicinin verdigi gerilim muzigi (tension-music.mp3, orijinalin 10. saniyesinden baslar)
 #   MUSIC=synth    sentezlenmis gerilim muzigi (yedek)   |   MUSIC=dosya.mp3  baska bir muzik
+#   CLIP_AUDIO_DB=12  (MUSIC ile birlikte) klibin kendi sesi SILINMEZ, muzigin 12 dB altinda (kisik) karisir ('sesi kis' denince)
 #   MUSIC=none     klibin sesi tamamen silinir (sessiz video; buton/gecis sesleri yine calar)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -38,6 +39,13 @@ elif [ -n "${MUSIC:-}" ]; then
   INPUTS+=(-i "$MFILE")
   AFILTER=";[3:a]apad,atrim=0:${DURV},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.1,volume=${G}dB,alimiter=limit=0.89,afade=t=out:st=$(python3 -c "print(max(0,$DURV-0.3))"):d=0.3[am]"
   AMAP="[am]"
+  if [ -n "${CLIP_AUDIO_DB:-}" ]; then      # klibin kendi sesi: once -16 LUFS'a esitlenir, sonra CLIP_AUDIO_DB kadar kisilir, muzige karistirilir
+    GC=$(python3 -c "
+l=float('$(lufs clip.mp4)'); print(round(($TARGET-l if l>-60 else 0)-$CLIP_AUDIO_DB,2))")
+    echo "Klip sesi: ${GC} dB (muzigin ${CLIP_AUDIO_DB} dB altinda)" >&2
+    AFILTER+=";[1:a]aresample=48000,volume=${GC}dB[ca];[am][ca]amix=inputs=2:normalize=0:duration=first:dropout_transition=0,alimiter=limit=0.89[amx]"
+    AMAP="[amx]"
+  fi
 fi
 
 ffmpeg -y -v error "${INPUTS[@]}" -filter_complex \
