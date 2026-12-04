@@ -644,3 +644,6 @@ Kullanıcı: GTA 6 yayın editinde outro yanlış. Neden: `resolveOutro` uygulam
 
 ## 123. Ses ekle
 Kullanıcı: altyazı gibi araçların yanına ses ekleme. Zaman çizelgesi araç çubuğunda '＋ Ses ekle': dosya seçilir, içe aktarılır, `AM` ses katmanına oynatma başlığında eklenir. Tek geri alma adımı (`cmd.addAudioClip`). `voiceLift` AM katmanlarına uygulanmaz.
+
+## 124. Önizleme kalitesi
+Kullanıcı: video içe aktarılınca kalite çok düşüyor. Neden: editör önizlemesi 'önizleme kopyası'ndan çalınır (540p, x264 ultrafast, crf 30, 30 fps); dışa aktarma orijinalden yapılır ama kullanıcı önizlemeyi görüyor. Çözüm: `proxyQuality` (fast/balanced/high), varsayılan balanced (720p, veryfast, crf 24); uzun (≥40 dk) kayıtlar eski hızlı kopya; Ayarlar'da seçilir. Test: gürültülü kaynakta PSNR (+1 dB). Ek: dışa aktarmada 4K kaynakta 4K şablon önerisi.

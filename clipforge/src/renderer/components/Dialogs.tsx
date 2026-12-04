@@ -15,7 +15,11 @@ export function ExportDialog() {
   // Çıkış, zaman çizelgesinin (otomatik ya da elle) oranına uyan şablonla başlar; kullanıcı değiştirebilir
   const byAspect = EXPORT_PRESETS.find((p) => p.options.aspect === tl.aspect)?.id ?? 'shorts'
   const saved = EXPORT_PRESETS.find((p) => p.id === settings.exportDefaults.presetId)
-  const initial = saved && saved.options.aspect === tl.aspect ? saved.id : byAspect
+  const baseInitial = saved && saved.options.aspect === tl.aspect ? saved.id : byAspect
+  // KAYNAK 4K'ya yakınsa 1080p şablonuyla çözünürlük düşürülmesin: YouTube 16:9 → 4K şablonu
+  const usedIds = new Set(tl.tracks.filter((t) => t.kind === 'video').flatMap((t) => t.clips.map((c) => c.assetId)))
+  const srcMaxH = Math.max(0, ...project.assets.filter((x) => usedIds.has(x.id)).map((x) => Math.max(x.width, x.height)))
+  const initial = baseInitial === 'youtube' && srcMaxH >= 3000 ? 'youtube4k' : baseInitial
   const [preset, setPreset] = useState(initial)
   const [timestamps, setTimestamps] = useState(total >= 600) // 10 dakikadan uzun videolarda varsayılan açık
   const [opts, setOpts] = useState<ExportOptions>(() => optionsFromPreset(initial, settings.exportDefaults))
@@ -252,6 +256,13 @@ export function SettingsDialog() {
               </select>
             </Field>
           </div>
+          <Field label="Önizleme kalitesi (yalnızca editördeki önizleme; dışa aktarma HER ZAMAN orijinalden yapılır)">
+            <select value={s.proxyQuality} onChange={(e) => set({ proxyQuality: e.target.value as Settings['proxyQuality'] })} aria-label="Önizleme kalitesi" data-testid="proxy-quality">
+              <option value="fast">Hızlı (bulanık, en çabuk hazırlanır)</option>
+              <option value="balanced">Dengeli (önerilen)</option>
+              <option value="high">Yüksek (en net, hazırlanması daha uzun)</option>
+            </select>
+          </Field>
           <Field label="Önizleme kopyası yüksekliği (px)"><Num value={s.proxyHeight} step={90} min={240} max={1080} label="Proxy yüksekliği" onChange={(v) => set({ proxyHeight: v })} /></Field>
         </div>
       )}

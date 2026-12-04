@@ -24,7 +24,9 @@ export const DEFAULT_SETTINGS: Settings = {
   chatColumns: {},
   exportDefaults: { presetId: 'shorts' },
   suggestKeywords: [],
-  proxyHeight: 540,
+  proxyHeight: 720,
+  /** Önizleme kopyası kalitesi (kısa videolar): 'fast' bulanık/hızlı, 'balanced' dengeli, 'high' en net */
+  proxyQuality: 'balanced',
   /** Hızlı transkripsiyon: whisper.cpp'de ışın araması yerine açgözlü çözümleme (belirgin hızlı, doğrulukta çok küçük fark) */
   whisperFast: true,
   /** Auto Kick (gözetimsiz) çalışırken tüm çekirdekleri kullan (daha hızlı; bilgisayar o sırada yavaşlar) */

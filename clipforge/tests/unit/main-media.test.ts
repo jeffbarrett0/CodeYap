@@ -92,6 +92,21 @@ d('medya içe aktarma (gerçek ffmpeg)', () => {
     expect(err.userMessage.length).toBeGreaterThan(10)
   })
 
+  it('önizleme kalitesi: yüksek kopya hızlı (eski) kopyadan ölçülebilir ŞEKİLDE DAHA NET (PSNR)', async () => {
+    const { spawnSync } = await import('node:child_process')
+    // ayrıntılı (gürültülü) kaynak: düşük kalite burada belirgin bozulur
+    const noisy = join(root, 'gurultulu.mp4')
+    spawnSync(tools.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30:duration=4', '-vf', 'noise=alls=35:allf=t', '-c:v', 'libx264', '-crf', '12', '-pix_fmt', 'yuv420p', noisy])
+    const na = { ...asset, path: noisy, height: 720, width: 1280, fps: 30, audioStreams: [] as typeof asset.audioStreams }
+    const fast = await makeProxy(na, tools, join(root, 'data-q1'), 360, { quality: 'fast' })
+    const high = await makeProxy(na, tools, join(root, 'data-q2'), 360, { quality: 'high' })
+    const psnr = (a: { proxyPath?: string }, d: string) => {
+      const r = spawnSync(tools.ffmpeg, ['-v', 'info', '-i', join(root, d, a.proxyPath as string), '-i', join(root, 'gurultulu.mp4'), '-lavfi', '[1:v]scale=-2:360,fps=30[r];[0:v]fps=30[p];[p][r]psnr', '-f', 'null', '-'], { encoding: 'utf8' })
+      return Number(/average:([\d.]+)/.exec(r.stderr)?.[1])
+    }
+    expect(psnr(high, 'data-q2')).toBeGreaterThan(psnr(fast, 'data-q1') + 1)
+  })
+
   it('proxy: düşük çözünürlüklü görüntü + her ses track\'i için ayrı kopya', async () => {
     const withProxy = await makeProxy(asset, tools, join(root, 'data'), 360)
     expect(existsSync(join(root, 'data', withProxy.proxyPath as string))).toBe(true)

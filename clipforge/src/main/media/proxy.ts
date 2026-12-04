@@ -15,7 +15,7 @@ export async function makeProxy(
   tools: MediaTools,
   dataDir: string,
   proxyHeight: number,
-  opts: { signal?: AbortSignal; progress?: (f: number) => void; /** yalnızca bu kaynak aralığı (sn): kopyanın 0. sn'si = kaynağın `start`'ı (`proxyStartSec`) */ range?: { start: number; end: number } } = {}
+  opts: { /** önizleme kopyası kalitesi: fast = ultrafast/crf30 (eski), balanced = veryfast/crf24, high = veryfast/crf20 */ quality?: 'fast' | 'balanced' | 'high'; signal?: AbortSignal; progress?: (f: number) => void; /** yalnızca bu kaynak aralığı (sn): kopyanın 0. sn'si = kaynağın `start`'ı (`proxyStartSec`) */ range?: { start: number; end: number } } = {}
 ): Promise<MediaAsset> {
   const dir = join('proxy', asset.id)
   await mkdir(join(dataDir, dir), { recursive: true })
@@ -30,7 +30,7 @@ export async function makeProxy(
       '-map', '0:v:0', '-an',
       // önizleme kopyası: 60 fps kaynak 30 fps'e düşürülür (kodlama yükü yarıya iner), en hızlı hazır ayar
       '-vf', `${asset.fps > 32 ? 'fps=30,' : ''}scale=-2:${h % 2 === 0 ? h : h - 1}`,
-      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '30', '-pix_fmt', 'yuv420p', '-g', '30', '-keyint_min', '30', '-sc_threshold', '0',
+      '-c:v', 'libx264', '-preset', opts.quality && opts.quality !== 'fast' ? 'veryfast' : 'ultrafast', '-crf', opts.quality === 'high' ? '20' : opts.quality === 'balanced' ? '24' : '30', '-pix_fmt', 'yuv420p', '-g', '30', '-keyint_min', '30', '-sc_threshold', '0',
       '-movflags', '+faststart',
       join(dataDir, dir, 'proxy.mp4')
     )

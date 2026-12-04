@@ -140,7 +140,9 @@ export class AppService {
       kind: 'proxy',
       title: `Önizleme kopyası: ${asset.name}`,
       run: async (ctx) => {
-        const next = await makeProxy(asset, this.tools, this.dataDir, this.settings.value.proxyHeight, { signal: ctx.signal, range, progress: (f) => ctx.progress(f, `%${Math.round(f * 100)}`) })
+        // uzun kayıtlarda (≥40 dk) hız için eski hızlı kopya; kısa videolarda kaliteli önizleme (kullanıcı: 'içe aktarınca kalite inanılmaz düşüyor')
+        const long = (range ? range.end - range.start : asset.durationSec) >= 2400
+        const next = await makeProxy(asset, this.tools, this.dataDir, long ? Math.min(540, this.settings.value.proxyHeight) : this.settings.value.proxyHeight, { quality: long ? 'fast' : this.settings.value.proxyQuality, signal: ctx.signal, range, progress: (f) => ctx.progress(f, `%${Math.round(f * 100)}`) })
         const cur = this.assets.get(asset.id) ?? asset
         const merged = { ...cur, proxyPath: next.proxyPath, proxyHeight: next.proxyHeight, proxyStartSec: next.proxyStartSec, audioStreams: cur.audioStreams.map((a, i) => ({ ...a, proxyPath: next.audioStreams[i]?.proxyPath })) }
         this.assets.set(asset.id, merged)

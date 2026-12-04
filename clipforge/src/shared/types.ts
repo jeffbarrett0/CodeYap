@@ -487,6 +487,7 @@ export interface Settings {
   exportDefaults: Partial<ExportOptions> & { presetId: string }
   suggestKeywords: string[]
   proxyHeight: number
+  proxyQuality: 'fast' | 'balanced' | 'high'
   /** Sessizlik kesme: bu süreden uzun kelime arası boşluklar (sn) */
   /** Hızlı transkripsiyon (açgözlü çözümleme) */
   whisperFast: boolean
