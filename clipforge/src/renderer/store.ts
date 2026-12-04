@@ -283,6 +283,9 @@ interface State {
   addCtaButton(id: string): Promise<void>
   /** Bilgisayardan bir ses dosyası (müzik/efekt/anlatım) seçtirir ve oynatma başlığına ayrı bir ses katmanı olarak ekler */
   addAudioFile(): Promise<void>
+  /** Zaman çizelgesinde ekrana getirilecek katman (yeni eklenen ses katmanı gözükmeyen yerde kalmasın) */
+  focusTrack: string | null
+  clearFocusTrack(): void
   /** Seçili kliplerin sesini kapatır/açar (M tuşu); video klibi seçiliyse bağlı sesi */
   toggleMuteSelection(): void
   setZoom(z: number): void
@@ -673,14 +676,24 @@ export const useStore = create<State>()((set, get) => {
         // Video katmanına eklenen videonun SESİ de (bağlı klip olarak) ses izine eklenir
         const r = clipsForVideoWithAudio(asset, track, s.project.timeline.tracks, { at, srcIn: opts.srcIn, duration: opts.duration, withAudio: opts.withAudio })
         if ('error' in r) return get().toast('error', r.error)
-        // Ses izinde o aralık doluysa (ör. Video 1'in sesi) ikinci videonun sesi eklenmez: findFreeStart onu kaydırıp görüntüden koparırdı
-        const items = r.items.filter((it, i) => {
-          if (i === 0) return true
-          const tr = s.project.timeline.tracks.find((x) => x.id === it.trackId)
-          return !tr || !tr.clips.some((c) => c.start < it.clip.start + (it.clip.srcOut - it.clip.srcIn) && it.clip.start < c.start + (c.srcOut - c.srcIn))
+        // Ses izinde o aralık doluysa (ör. Video 1'in sesi) videonun sesi ATILMAZ (kullanıcı: "videoda ses var ama koyunca yokmuş gibi, ses sıfırlanıyor"):
+        // aralığı boş başka bir ses katmanına, o da yoksa YENİ ses katmanına konur (görüntüyle aynı grup/zaman)
+        const tlNow = s.project.timeline
+        const busy = (trId: string, it: { clip: Clip }) => !!tlNow.tracks.find((x) => x.id === trId)?.clips.some((c) => c.start < it.clip.start + (it.clip.srcOut - it.clip.srcIn) && it.clip.start < c.start + (c.srcOut - c.srcIn))
+        let newTrack: { id: string; name: string } | null = null
+        const items = r.items.map((it, i) => {
+          if (i === 0 || !busy(it.trackId, it)) return it
+          const alt = tlNow.tracks.find((x) => x.kind === 'audio' && x.id !== 'CTAS' && !x.locked && !busy(x.id, it))
+          if (alt) return { ...it, trackId: alt.id, clip: { ...it.clip, trackId: alt.id } }
+          if (!newTrack) {
+            let n = tlNow.tracks.filter((x) => x.kind === 'audio').length + 1
+            while (tlNow.tracks.some((x) => x.id === `A${n}`)) n++
+            newTrack = { id: `A${n}`, name: `Ses ${n}` }
+          }
+          return { ...it, trackId: newTrack.id, clip: { ...it.clip, trackId: newTrack.id } }
         })
-        if (items.length < r.items.length) get().toast('info', 'Ses izinde bu aralık dolu: videonun sesi eklenmedi (görüntü eklendi). Sesi ayrıca Ses izine bırakabilirsiniz.')
-        get().exec(cmd.addClips(items, 'Dosya ekle'))
+        get().exec(cmd.addClipsWithAudioTrack(items, newTrack, 'Dosya ekle'))
+        if (items.some((it, i) => i > 0 && it.trackId !== r.items[i].trackId)) get().toast('info', 'Ses katmanı doluydu: videonun sesi ayrı bir ses katmanına eklendi (görüntüyle birlikte kalır).')
         firstId = items[0].clip.id
         withSound = items.length > 1
         if (asset.audioStreams.length === 0) get().toast('info', 'Bu videoda ses yok.')
@@ -1028,6 +1041,10 @@ export const useStore = create<State>()((set, get) => {
       }
       set({ showAudioLanes: v })
     },
+    focusTrack: null,
+    clearFocusTrack() {
+      set({ focusTrack: null })
+    },
     async addAudioFile() {
       const st = get()
       try {
@@ -1060,6 +1077,7 @@ export const useStore = create<State>()((set, get) => {
         const r = clipForTrack(asset, { id, kind: 'audio', role: 'mix' }, { at, duration: dur })
         if ('error' in r) return get().toast('error', r.error)
         get().exec(cmd.addAudioClip({ id, name }, { ...r.clip, label: asset.name }))
+        set({ focusTrack: id })
         set({ selection: [r.clip.id] })
         get().toast('success', `“${asset.name}” eklendi (${at.toFixed(1)} sn'den başlar, ${dur.toFixed(0)} sn). Sesini klip ayarlarındaki Ses sekmesinden kısıp açabilirsiniz.`)
       } catch (e) {

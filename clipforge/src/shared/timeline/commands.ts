@@ -14,6 +14,9 @@ export const cmd = {
   /** Ses ekle: (yoksa) ses katmanı + klip TEK geri alma adımında */
   addAudioClip: (spec: { id: ID; name: string }, clip: Clip): TimelineCommand =>
     makeCommand('Ses ekle', (t) => ops.addClip(t.tracks.some((x) => x.id === spec.id) ? t : ops.addTrack(t, { id: spec.id, name: spec.name, kind: 'audio', role: 'mix' }), spec.id, clip)),
+  /** Klipleri ekler; gerekirse ÖNCE yeni bir ses katmanı açar — hepsi TEK geri alma adımı (ör. ikinci videonun sesi için boş ses katmanı) */
+  addClipsWithAudioTrack: (items: { trackId: ID; clip: Clip }[], track: { id: ID; name: string } | null, label = 'Dosya ekle'): TimelineCommand =>
+    makeCommand(label, (t) => items.reduce((acc, it) => ops.addClip(acc, it.trackId, it.clip), track && !t.tracks.some((x) => x.id === track.id) ? ops.addTrack(t, { id: track.id, name: track.name, kind: 'audio', role: 'mix' }) : t)),
   move: (clipId: ID, start: number, trackId?: ID): TimelineCommand =>
     makeCommand('Klibi taşı', (t) => ops.moveClip(t, clipId, start, trackId), `move:${clipId}`),
   trimStart: (clipId: ID, start: number): TimelineCommand => makeCommand('Başlangıcı kırp', (t) => ops.trimStart(t, clipId, start), `trimS:${clipId}`),

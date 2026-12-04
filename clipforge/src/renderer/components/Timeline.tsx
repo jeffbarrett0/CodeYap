@@ -87,6 +87,16 @@ export function Timeline() {
     setLaneMenu({ x: e.clientX, y: e.clientY, lane })
   }
   const scrollRef = useRef<HTMLDivElement>(null)
+  const focusTrack = useStore((st) => st.focusTrack)
+  // yeni eklenen ses katmanı ekranın dışında kalmasın: etiketi görünür alana kaydırılır
+  useEffect(() => {
+    if (!focusTrack) return
+    const t = setTimeout(() => {
+      document.querySelector<HTMLElement>(`[data-testid="label-${focusTrack}"]`)?.scrollIntoView({ block: 'nearest' })
+      useStore.getState().clearFocusTrack()
+    }, 50)
+    return () => clearTimeout(t)
+  }, [focusTrack])
   const drag = useRef<DragState | null>(null)
   const total = timelineDuration(tl)
   const width = Math.max((total + 20) * zoom, 800)

@@ -1332,6 +1332,18 @@ test.describe('ClipForge arayüzü (tarayıcı modu, sahte ana süreç)', () => 
     await expect(page.getByTestId('autoyatay-reveal')).toBeVisible()
   })
 
+  test('İkinci video üst üste konunca sesi ATILMAZ: boş/yeni ses katmanına girer (ses "sıfırlanmaz")', async ({ page }) => {
+    await boot(page)
+    await page.getByTestId('import-btn').click()
+    await expect(page.getByTestId('asset')).toHaveCount(1, { timeout: 15000 })
+    await page.getByTestId('mode-timeline').click()
+    await dropAsset(page, 0, 'V1')
+    await dropAsset(page, 0, 'V2') // aynı zaman aralığı: Video 1'in sesi ses katmanında DOLU
+    if ((await page.locator('[data-testid="lane-A1"]').count()) === 0) await page.getByTestId('toggle-audio-lanes').click()
+    // iki videonun da sesi ses katmanlarında (A1 + A2/yeni): toplam 2 ses klibi
+    await expect(page.locator('[data-testid^="lane-A"] [data-testid="clip"]')).toHaveCount(2)
+  })
+
   test('Ses ekle: bilgisayardan ses dosyası seçilir → ayrı "Eklenen ses" katmanına oynatma başlığında eklenir; ikinci ses üst üste binerse yeni katman; Ctrl+Z geri alır', async ({ page }) => {
     await page.addInitScript(() => ((window as unknown as { __mock: { openFile: string } }).__mock = { openFile: '/muzik/fon-muzigi.mp3' }))
     await boot(page)
