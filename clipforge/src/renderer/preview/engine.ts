@@ -2,7 +2,7 @@ import { denoiseKey, denoiseReady } from './denoiseState'
 import { previewFilter } from '@shared/adjust'
 import type { ClipforgeApi } from '@shared/ipc'
 import { resolveLayout } from '@shared/export/layout'
-import { aspectSize, clipDuration, clipEnd } from '@shared/timeline/model'
+import { aspectSize, clipDuration, clipEnd, drawOrder } from '@shared/timeline/model'
 import { clipsAt, timelineToSource } from '@shared/timeline/ops'
 import { localizeCaption, wrapCaption } from '@shared/timeline/captions'
 import { captionLayout, highlightedLines, wrapTextForRect } from '@shared/export/ass'
@@ -167,7 +167,7 @@ export class PreviewEngine {
     ctx.fillStyle = tl.background ?? '#000'
     ctx.fillRect(0, 0, W, H)
     const scale = Math.min(W, H) / 1080
-    for (const track of [...tl.tracks].reverse()) {
+    for (const track of drawOrder(tl)) {
       const pl = track.placement
       if (!pl || !pl.visible) continue
       const r = { x: pl.rect.x * W, y: pl.rect.y * H, w: pl.rect.w * W, h: pl.rect.h * H }

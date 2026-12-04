@@ -65,7 +65,7 @@ const newProject = (): Project => ({
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
   assets: [],
-  timeline: createDefaultTimeline(),
+  timeline: createDefaultTimeline({ frontLast: true }),
   chatLogs: [],
   candidates: [],
   markers: {},
@@ -113,7 +113,7 @@ async function createIndependent(get: () => State, set: (p: Partial<State>) => v
 }
 
 /** Geri al / yinele geçmişi (komut deseni); store yalnızca sürüm sayacını tutar. */
-const history = new History<Timeline>(createDefaultTimeline())
+const history = new History<Timeline>(createDefaultTimeline({ frontLast: true }))
 /** StrictMode efektleri iki kez çalıştırsa da olay abonelikleri bir kez kurulur */
 let initialized = false
 
@@ -1027,15 +1027,16 @@ export const useStore = create<State>()((set, get) => {
     },
     showAudioLanes: (() => {
       try {
-        return localStorage.getItem('cf-audio-lanes') === '1'
+        // varsayılan AÇIK: ses (MP3) katmanları sol listede her zaman görünür (kullanıcı isteği); eski anahtar sıfırlandı
+        return localStorage.getItem('cf-audio-lanes-2') !== '0'
       } catch {
-        return false
+        return true
       }
     })(),
     toggleAudioLanes() {
       const v = !get().showAudioLanes
       try {
-        localStorage.setItem('cf-audio-lanes', v ? '1' : '0')
+        localStorage.setItem('cf-audio-lanes-2', v ? '1' : '0')
       } catch {
         /* tarayıcı depolaması yoksa yalnızca bu oturum */
       }
@@ -1168,7 +1169,7 @@ export const useStore = create<State>()((set, get) => {
     // ───── proje ─────
     async newProject() {
       await api().invoke('project:new')
-      history.clear(createDefaultTimeline())
+      history.clear(createDefaultTimeline({ frontLast: true }))
       set({ project: newProject(), projectPath: null, parentProjectPath: null, dirty: false, transcripts: {}, results: [], selection: [], selectedAssetId: null, playhead: 0, historyVersion: 0, clipDraft: null })
     },
     async openProject(path) {

@@ -353,6 +353,8 @@ export interface Timeline {
   webcamOverlay: NormRect
   /** Kare arka plan rengi (#RRGGBB) */
   background?: string
+  /** true: izlerin ALTTAKİ (sondaki) olanı ÖNDE çizilir (Video 2, Video 1'in önünde); yoksa/false: üstteki (ilk) önde */
+  frontLast?: boolean
 }
 
 /** Kaydedilebilir sahne/kare düzeni: katmanların konumları + metin katmanlarının varsayılan metni. */

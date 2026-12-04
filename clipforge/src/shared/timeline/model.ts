@@ -23,8 +23,15 @@ export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
 
 export const TRACK_IDS = { screen: 'V1', webcam: 'V2', image: 'I1', game: 'A1', voice: 'A2' } as const
 
-export function createDefaultTimeline(): Timeline {
+/** Çizim sırası: alttan üste (son eleman en önde). `frontLast`: Video 2, Video 1'in önünde; çağrı butonu (CTAV) her zaman en önde. */
+export function drawOrder(tl: Pick<Timeline, 'tracks' | 'frontLast'>): Track[] {
+  if (!tl.frontLast) return [...tl.tracks].reverse()
+  return [...tl.tracks.filter((t) => t.id !== 'CTAV'), ...tl.tracks.filter((t) => t.id === 'CTAV')]
+}
+
+export function createDefaultTimeline(opts: { frontLast?: boolean } = {}): Timeline {
   const base: Timeline = {
+    ...(opts.frontLast ? { frontLast: true } : {}),
     fps: 30,
     aspect: '16:9', // nötr başlangıç; ilk video eklenince videonun boyutuna göre ayarlanır (aspectAuto)
     aspectAuto: true,

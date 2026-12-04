@@ -54,8 +54,8 @@ export function moveClip(tl: Timeline, clipId: ID, newStart: number, newTrackId?
   if (!f || f.track.locked) return tl
   const members = groupMembers(tl, clipId)
 
-  // Tek klip, farklı (uyumlu) iz
-  if (newTrackId && newTrackId !== f.clip.trackId && members.length === 1) {
+  // Farklı (uyumlu) iz: görüntü klibi video izleri arasında, ses klibi ses izleri arasında taşınır; bağlı klipler (görüntünün sesi) aynı yatay miktarda kayar, izlerinde kalır
+  if (newTrackId && newTrackId !== f.clip.trackId) {
     const target = tl.tracks.find((t) => t.id === newTrackId)
     if (target && target.kind === f.track.kind && !target.locked) {
       const moved: Clip = { ...f.clip, trackId: target.id }
@@ -63,7 +63,10 @@ export function moveClip(tl: Timeline, clipId: ID, newStart: number, newTrackId?
       const probe = mapTracks(without, (t) => (t.id === target.id ? { ...t, clips: [...t.clips, { ...moved, start: newStart }] } : t))
       const delta = resolveShift(probe, [{ ...moved, start: newStart }], 0)
       const placed = { ...moved, start: Math.max(0, newStart + delta) }
-      return mapTracks(without, (t) => (t.id === target.id ? { ...t, clips: [...t.clips, placed].sort((a, b) => a.start - b.start) } : t))
+      const out = mapTracks(without, (t) => (t.id === target.id ? { ...t, clips: [...t.clips, placed].sort((a, b) => a.start - b.start) } : t))
+      const others = members.filter((m) => m.id !== clipId)
+      const dx = placed.start - f.clip.start
+      return others.length && Math.abs(dx) > 1e-9 ? replaceClips(out, new Map(others.map((m) => [m.id, { ...m, start: Math.max(0, m.start + dx) }]))) : out
     }
   }
 
@@ -241,6 +244,12 @@ export function addTrack(tl: Timeline, spec: { id?: ID; name: string; kind: Excl
     placement: VISUAL.has(spec.kind) ? (spec.placement ?? { rect: { x: 0.1, y: 0.1, w: 0.5, h: 0.3 }, fit: 'cover', visible: true, opacity: 1 }) : undefined,
     textDefault: spec.textDefault
   }
+  // görsel katman EN ÖNE: normalde dizinin başı, `frontLast` modunda dizinin sonu (ses katmanlarından önce)
+  if (VISUAL.has(spec.kind) && tl.frontLast) {
+    const firstAudio = tl.tracks.findIndex((t) => !VISUAL.has(t.kind))
+    const at = firstAudio < 0 ? tl.tracks.length : firstAudio
+    return { ...tl, tracks: [...tl.tracks.slice(0, at), track, ...tl.tracks.slice(at)] }
+  }
   return { ...tl, tracks: VISUAL.has(spec.kind) ? [track, ...tl.tracks] : [...tl.tracks, track] }
 }
 
@@ -254,7 +263,7 @@ export function moveTrackOrder(tl: Timeline, trackId: ID, dir: 'up' | 'down'): T
   const at = tl.tracks.findIndex((t) => t.id === trackId)
   const pos = visualIdx.indexOf(at)
   if (pos < 0) return tl
-  const other = visualIdx[pos + (dir === 'up' ? -1 : 1)]
+  const other = visualIdx[pos + ((dir === 'up') !== !!tl.frontLast ? -1 : 1)]
   if (other === undefined) return tl
   const tracks = [...tl.tracks]
   ;[tracks[at], tracks[other]] = [tracks[other], tracks[at]]

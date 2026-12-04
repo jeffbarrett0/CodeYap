@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { cmd } from '@shared/timeline/commands'
-import { aspectSize, newId } from '@shared/timeline/model'
+import { aspectSize, drawOrder, newId } from '@shared/timeline/model'
 import type { AspectRatio, NormRect, TextAnimation, Track } from '@shared/types'
 import { useStore } from '../store'
 import { Field, Num, Slider } from './ui'
@@ -78,7 +78,7 @@ export function LayerOverlay() {
 
   return (
     <div className="layer-overlay" ref={ref} onPointerDown={(e) => e.button === 0 && selectLayer(null)} data-testid="layer-overlay">
-      {[...layers].reverse().map((t) => {
+      {drawOrder(tl).filter((t) => layers.includes(t)).map((t) => {
         const r = t.placement!.rect
         const sel = t.id === selected
         return (
@@ -181,7 +181,8 @@ export function LayersPanel() {
   const [name, setName] = useState('')
   const [tplId, setTplId] = useState('')
   const tpl = userTemplates.find((t) => t.id === tplId) ?? userTemplates[0]
-  const layers = tl.tracks.filter((t) => t.placement)
+  // listede ÖNDEKİ katman en üstte
+  const layers = [...drawOrder(tl)].reverse().filter((t) => t.placement)
   const sel = layers.find((t) => t.id === selectedLayerId)
   const aspects: AspectRatio[] = ['9:16', '1:1', '16:9']
   const sz = aspectSize(tl.aspect)

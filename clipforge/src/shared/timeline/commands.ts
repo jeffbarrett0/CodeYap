@@ -17,6 +17,8 @@ export const cmd = {
   /** Klipleri ekler; gerekirse ÖNCE yeni bir ses katmanı açar — hepsi TEK geri alma adımı (ör. ikinci videonun sesi için boş ses katmanı) */
   addClipsWithAudioTrack: (items: { trackId: ID; clip: Clip }[], track: { id: ID; name: string } | null, label = 'Dosya ekle'): TimelineCommand =>
     makeCommand(label, (t) => items.reduce((acc, it) => ops.addClip(acc, it.trackId, it.clip), track && !t.tracks.some((x) => x.id === track.id) ? ops.addTrack(t, { id: track.id, name: track.name, kind: 'audio', role: 'mix' }) : t)),
+  /** Katman sırası: true = alttaki (Video 2) önde; false = üstteki (Video 1) önde */
+  setFrontLast: (v: boolean): TimelineCommand => makeCommand('Katman sırası', (t) => ({ ...t, frontLast: v })),
   move: (clipId: ID, start: number, trackId?: ID): TimelineCommand =>
     makeCommand('Klibi taşı', (t) => ops.moveClip(t, clipId, start, trackId), `move:${clipId}`),
   trimStart: (clipId: ID, start: number): TimelineCommand => makeCommand('Başlangıcı kırp', (t) => ops.trimStart(t, clipId, start), `trimS:${clipId}`),

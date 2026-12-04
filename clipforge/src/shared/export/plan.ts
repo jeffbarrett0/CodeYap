@@ -2,7 +2,7 @@ import { CTA_AUDIO_VOLUME, VOICE_LEVEL_FILTER } from '../voicelevel'
 import { localizeCaptions } from '../timeline/captions'
 import { adjustFilter } from '../adjust'
 import type { Clip, ExportOptions, ID, MediaAsset, Timeline, Track } from '../types'
-import { clipEnd, timelineDuration } from '../timeline/model'
+import { clipEnd, drawOrder, timelineDuration } from '../timeline/model'
 import { resolveLayout, toPx, type PxRect } from './layout'
 import { buildAss, type TextEvent } from './ass'
 
@@ -156,7 +156,7 @@ export function buildExportPlan(
 
   if (usePlacement) {
     // ── katmanlar: alttan üste (iz listesinin sonu en alttaki katmandır)
-    for (const t of [...tl.tracks].reverse()) {
+    for (const t of drawOrder(tl)) {
       if (!t.placement || !t.placement.visible) continue
       if (t.kind !== 'video' && t.kind !== 'image' && t.kind !== 'text') continue
       const r = toPx(t.placement.rect, W, H)

@@ -238,6 +238,7 @@ test.describe('ClipForge arayüzü (tarayıcı modu, sahte ana süreç)', () => 
 
     // önizlemede sürükle: katman aşağı kayar
     await page.getByTestId('mode-timeline').click()
+    await page.getByTestId('front-order').click() // üstteki (Video 1) öne: sürükleme V1'i yakalasın
     const box = (await page.getByTestId('ly-V1').boundingBox())!
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
@@ -1344,6 +1345,27 @@ test.describe('ClipForge arayüzü (tarayıcı modu, sahte ana süreç)', () => 
     await expect(page.locator('[data-testid^="lane-A"] [data-testid="clip"]')).toHaveCount(2)
   })
 
+  test('Ses bölgesi varsayılan GÖRÜNÜR (sol listede Ses katmanları) ve mp3 sürüklenip bırakılabilir; video izleri arası dikey taşıma sesli videoda da çalışır; Video 2 öne geçer', async ({ page }) => {
+    await boot(page)
+    await page.getByTestId('import-btn').click()
+    await expect(page.getByTestId('asset')).toHaveCount(1)
+    await page.getByTestId('mode-timeline').click()
+    await expect(page.getByTestId('label-A1')).toBeVisible() // ses bölgesi boş olsa da sol listede
+    await dropAsset(page, 0, 'V1')
+    // sesli (bağlı) videoyu Video 2'ye dikey sürükle
+    const clip = page.getByTestId('lane-V1').getByTestId('clip')
+    const b = (await clip.boundingBox())!
+    const lane2 = (await page.getByTestId('lane-V2').boundingBox())!
+    await page.mouse.move(b.x + 60, b.y + b.height / 2) // klip çok uzun: ekrandaki başlangıç kısmından tut
+    await page.mouse.down()
+    await page.mouse.move(b.x + 65, lane2.y + lane2.height / 2, { steps: 8 })
+    await page.mouse.up()
+    await expect(page.getByTestId('lane-V2').getByTestId('clip')).toHaveCount(1)
+    await expect(page.getByTestId('lane-V1').getByTestId('clip')).toHaveCount(0)
+    // katman sırası düğmesi: varsayılan alttaki önde
+    await expect(page.getByTestId('front-order')).toContainText('Alttaki önde')
+  })
+
   test('Ses ekle: bilgisayardan ses dosyası seçilir → ayrı "Eklenen ses" katmanına oynatma başlığında eklenir; ikinci ses üst üste binerse yeni katman; Ctrl+Z geri alır', async ({ page }) => {
     await page.addInitScript(() => ((window as unknown as { __mock: { openFile: string } }).__mock = { openFile: '/muzik/fon-muzigi.mp3' }))
     await boot(page)
@@ -1542,7 +1564,7 @@ test.describe('ClipForge arayüzü (tarayıcı modu, sahte ana süreç)', () => 
   })
 
   test('CapCut benzeri zaman çizelgesi: ses katmanı varsayılan gizli, ses klibin üzerinde dalga; seviye çizgisi sürüklenir; sağ tık: sesi ayır / sil', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('cf-audio-lanes', '0')) // varsayılan davranış
+    await page.addInitScript(() => localStorage.setItem('cf-audio-lanes-2', '0')) // varsayılan davranış
     await boot(page)
     await page.getByTestId('import-btn').click()
     await expect(page.getByTestId('asset')).toHaveCount(1)

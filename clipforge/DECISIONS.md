@@ -650,3 +650,6 @@ Kullanıcı: video içe aktarılınca kalite çok düşüyor. Neden: editör ön
 
 ## 125. İkinci videonun sesi atılmıyor; Ses ekle katmanı görünür
 Kullanıcı: videoyu koyunca ses yokmuş gibi, 'Ses ekle' ile eklenen yer görünmüyor. Nedenler: (1) `addAssetToTrack`: ses izinde aralık doluysa (ör. Video 1'in sesi) ikinci videonun sesi HİÇ eklenmiyordu → artık boş başka ses katmanına, yoksa YENİ ses katmanına konur (tek geri alma adımı, `cmd.addClipsWithAudioTrack`); (2) 'Ses ekle' ile açılan yeni katman listenin sonunda, ekranın dışında kalıyordu → `focusTrack` ile görünür alana kaydırılır.\n
+
+## 126. Katman sırası, izler arası taşıma, ses bölgesi
+Kullanıcı: videoyu aşağı (Video 2'ye) çekemiyor; ses (MP3) bölgesi sol listede olsun; Video 2'ye koyduğu en önde, Video 1'dekini geride. Bulgular: (1) `moveClip` yalnızca TEK üyeli kliplerde izler arası taşıyordu; sesli videonun bağlı sesi olduğu için hiç taşınmıyordu → artık görüntü klibi taşınır, bağlı ses kendi izinde kalır (yatay kayma uygulanır). (2) Ses katmanları varsayılan gizliydi → varsayılan açık. (3) Çizim sırası 'listenin başı önde' idi → `Timeline.frontLast` + `drawOrder`: arayüzde yeni projeler alttaki önde; araç çubuğu düğmesiyle çevrilir; Auto Clips/CLI akışları etkilenmez.
