@@ -29,7 +29,9 @@ if a.sponsors:
         ch = min(ch, even(b["en_ust_kenar_y"]-8)); notes.append(f"alt banner: yukseklik {ch}'e kirpildi (kenar y={b['en_ust_kenar_y']})")
     for s in an["sabit_grafikler"]:
         x, y, w, h = s["kutu"]
-        if s["tur"] == "sponsor/logo" and y < ch:                    # kirpmadan sonra kalan logolar
+        if s["tur"] == "sponsor/logo" and s["bolge"].startswith("alt") and y+h >= H*0.9 and y > H*0.6:
+            ch = min(ch, even(y-8)); notes.append(f"{s['bolge']} sponsor seridi: yukseklik {ch}'e kirpildi (y={y})")   # alt kenardaki kucuk sponsor logosu
+        elif s["tur"] == "sponsor/logo" and y < ch:                    # kirpmadan sonra kalan logolar
             if a.logo_crop == "right" and x > W*0.5:
                 cw = min(cw, even(x-8)); notes.append(f"{s['bolge']} logo: genislik {cw}'e kirpildi")
             elif a.logo_crop == "top":
