@@ -641,3 +641,6 @@ Kullanıcı: yayın videosu ver; transkript yok; 2. sn'de buton + her 2 dk; sond
 
 ## 122. Yanlış outro hatası (GTA 6 yayın edit)
 Kullanıcı: GTA 6 yayın editinde outro yanlış. Neden: `resolveOutro` uygulama klasöründeki İLK dosyayı (alfabetik) alıyordu; dikey `kick-outro-dikey.mp4` eklenince `youtube-outro.mp4`'ten önce geldi → TÜM yatay videolar (YouTube yatay, Auto Kick full, Auto yatay, GTA yayın edit) yanlış outro aldı. Düzeltme: yatayda `youtube-outro.*` tercih edilir, `kick-*` dosyaları yatay seçimden hariç; GTA yayın edit ayrıca `outroPath`'i açıkça verir. Kullanıcının yeniden gönderdiği dosya `resources/outro/youtube-outro.mp4` ile birebir aynıydı (md5).
+
+## 123. Ses ekle
+Kullanıcı: altyazı gibi araçların yanına ses ekleme. Zaman çizelgesi araç çubuğunda '＋ Ses ekle': dosya seçilir, içe aktarılır, `AM` ses katmanına oynatma başlığında eklenir. Tek geri alma adımı (`cmd.addAudioClip`). `voiceLift` AM katmanlarına uygulanmaz.

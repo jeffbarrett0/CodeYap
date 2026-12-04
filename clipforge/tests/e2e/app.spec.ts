@@ -1332,6 +1332,20 @@ test.describe('ClipForge arayüzü (tarayıcı modu, sahte ana süreç)', () => 
     await expect(page.getByTestId('autoyatay-reveal')).toBeVisible()
   })
 
+  test('Ses ekle: bilgisayardan ses dosyası seçilir → ayrı "Eklenen ses" katmanına oynatma başlığında eklenir; ikinci ses üst üste binerse yeni katman; Ctrl+Z geri alır', async ({ page }) => {
+    await page.addInitScript(() => ((window as unknown as { __mock: { openFile: string } }).__mock = { openFile: '/muzik/fon-muzigi.mp3' }))
+    await boot(page)
+    await page.getByTestId('mode-timeline').click()
+    await page.getByTestId('add-audio').click()
+    await expect(page.getByTestId('toast').filter({ hasText: 'fon-muzigi.mp3' })).toBeVisible()
+    await expect(page.getByTestId('label-AM')).toBeVisible() // yeni ses katmanı
+    // aynı yere ikinci ses: üst üste bindiği için ayrı katman
+    await page.getByTestId('add-audio').click()
+    await expect(page.getByTestId('label-AM2')).toBeVisible()
+    await page.keyboard.press('Control+z')
+    await expect(page.getByTestId('label-AM2')).toHaveCount(0)
+  })
+
   test('GTA 6 yayın edit: video seç → bütün yayın düzenlenir (transkript yok); sonuç + dosyayı göster', async ({ page }) => {
     await boot(page)
     await page.getByTestId('gtaedit-btn').click()

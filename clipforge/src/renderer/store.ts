@@ -281,6 +281,8 @@ interface State {
   toggleAudioLanes(): void
   /** Çağrı butonunu (YouTube abone ol / TikTok·X·Instagram takip et) oynatma başlığına ekler: yeşil perde şeffaflaşır, buton alttan yükselir, sesi de gelir */
   addCtaButton(id: string): Promise<void>
+  /** Bilgisayardan bir ses dosyası (müzik/efekt/anlatım) seçtirir ve oynatma başlığına ayrı bir ses katmanı olarak ekler */
+  addAudioFile(): Promise<void>
   /** Seçili kliplerin sesini kapatır/açar (M tuşu); video klibi seçiliyse bağlı sesi */
   toggleMuteSelection(): void
   setZoom(z: number): void
@@ -1025,6 +1027,44 @@ export const useStore = create<State>()((set, get) => {
         /* tarayıcı depolaması yoksa yalnızca bu oturum */
       }
       set({ showAudioLanes: v })
+    },
+    async addAudioFile() {
+      const st = get()
+      try {
+        const p = await api().invoke('dialog:openFile', { title: 'Ses dosyası seç (müzik, efekt, anlatım)', extensions: ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'opus', 'wma'] })
+        if (!p) return
+        let asset = get().project.assets.find((a) => a.path === p)
+        if (!asset) {
+          const before = new Set(get().project.assets.map((a) => a.id))
+          await api().invoke('media:import', [p])
+          for (let i = 0; i < 300 && !asset; i++) {
+            await new Promise((r) => setTimeout(r, 100))
+            asset = get().project.assets.find((a) => a.path === p) ?? get().project.assets.find((a) => !before.has(a.id) && a.kind === 'audio')
+          }
+        }
+        if (!asset) return st.toast('error', 'Ses dosyası içe aktarılamadı.')
+        if (asset.audioStreams.length === 0) return st.toast('error', 'Bu dosyada ses yok.')
+        const at = get().playhead
+        const dur = asset.durationSec > 0 ? asset.durationSec : 30
+        // eklenen sesler için ayrı katmanlar: AM, AM2, … (üst üste binen ses aynı katmana girmez)
+        const free = (t: { clips: Clip[] }) => !t.clips.some((c) => c.start < at + dur && at < c.start + (c.srcOut - c.srcIn))
+        const tl = get().project.timeline
+        let id = 'AM'
+        let name = 'Eklenen ses'
+        for (let n = 1; ; n++) {
+          id = n === 1 ? 'AM' : `AM${n}`
+          name = n === 1 ? 'Eklenen ses' : `Eklenen ses ${n}`
+          const t = tl.tracks.find((x) => x.id === id)
+          if (!t || (!t.locked && free(t))) break
+        }
+        const r = clipForTrack(asset, { id, kind: 'audio', role: 'mix' }, { at, duration: dur })
+        if ('error' in r) return get().toast('error', r.error)
+        get().exec(cmd.addAudioClip({ id, name }, { ...r.clip, label: asset.name }))
+        set({ selection: [r.clip.id] })
+        get().toast('success', `“${asset.name}” eklendi (${at.toFixed(1)} sn'den başlar, ${dur.toFixed(0)} sn). Sesini klip ayarlarındaki Ses sekmesinden kısıp açabilirsiniz.`)
+      } catch (e) {
+        get().toast('error', errText(e))
+      }
     },
     async addCtaButton(id) {
       const st = get()

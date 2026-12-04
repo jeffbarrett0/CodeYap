@@ -215,6 +215,7 @@ export function Timeline() {
         <span className="tl-sep" />
         <button className={`btn sm${showAudioLanes ? ' active' : ''}`} onClick={() => useStore.getState().toggleAudioLanes()} title="Ses katmanlarını (A1/A2…) aşağıda ayrı satır olarak göster/gizle. Gizliyken ses, görüntü klibinin üzerinde dalga olarak görünür; seviyesini çizgiyi sürükleyerek ayarlarsınız" data-testid="toggle-audio-lanes">♪ Ses katmanları</button>
         <button className="btn sm" onClick={() => useStore.getState().toggleMuteSelection()} disabled={selection.length === 0} title="Seçili klibin sesini kapatır/açar (M). Video klibi seçiliyse bağlı sesi kapanır; görüntü kalır. Ctrl+Z geri alır" data-testid="mute-clip">{mutedState(tl, selection) === true ? '🔊 Sesi aç' : '🔇 Sesi kapat'}</button>
+        <button className="btn sm" onClick={() => void useStore.getState().addAudioFile()} title="Bilgisayardan bir ses dosyası (müzik, efekt, anlatım) seçip oynatma başlığının olduğu yere ekler. Ayrı bir ses katmanına girer; sesini klip ayarlarından kısıp açabilirsiniz" data-testid="add-audio">＋ Ses ekle</button>
         <select className="tl-select" title="Çağrı butonunu (abone ol / takip et) oynatma başlığının olduğu yere ekler: yeşil perde şeffaflaşır, buton alttan yükselir ve sesi gelir" value="" onChange={(e) => { const v = e.target.value; e.target.value = ''; if (v) void useStore.getState().addCtaButton(v) }} aria-label="Çağrı butonu ekle" data-testid="cta-add">
           <option value="">＋ Çağrı butonu</option>
           <option value="youtube">YouTube: abone ol</option>
