@@ -12,7 +12,7 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
 - **Kapak (takim kapaklari, OTOMATIK):** Dort takimin kapagi `covers/` altinda kayitli: `galatasaray`, `besiktas`, `fenerbahce`, `trabzonspor` (9:16; trabzonspor 3:4 oldugu icin yanlardan hafif kirpilir, logo icerde kalir).
   Gonderi bu takimlardan HANGISI HAKKINDAYSA (metne ve klibe bak; gonderinin konusu/hedefi o takimdir) ilgili kapak otomatik olarak videonun ILK karesine konur: `COVER=fenerbahce ./build.sh` (`add-cover.sh`, 1 kare ~33 ms; sure ve ses degismez). Kullanici her seferinde kapak gondermez.
   Belirsiz durumlar: gonderi iki takim hakkinda esit derecede ise (ornegin derbi) kullaniciya SOR. Dort takimdan hicbiri degilse (ornegin sadece Erzurumspor) kapak koyma.
-  Galatasaray–Fenerbahce rekabeti/Fenerbahce elestirisi iceren gonderilerde kullanici Galatasaray kapagi istedi ("gonderi galatasaray kapaklari olsun"); bu tur gonderilerde Galatasaray kapagini kullan.
+  Kapak secimi (kullanici onayiyla): Galatasaray da gonderide/klipte geciyorsa (ornegin Galatasaray maci, Galatasaray oyuncusu) ve kullanici istediyse Galatasaray kapagi; Galatasaray hic gecmeyen ve sadece Fenerbahce'yi hedef alan gonderilerde (ornegin Basaksehir klibi) kullanici FENERBAHCE kapagi istedi. Emin degilsen sor.
   Kullanici ozel bir kapak gorseli verirse onu kullan (`COVER=dosya.webp`).
 - Video alani klibin kendi en-boy oranina uyar (`make-post.sh` -> `?ar=`), kirpma olmaz. Video yuksekligi guvenli alanda kalan bosluga gore OTOMATIK hesaplanir (`index.html` icindeki script): kisa metinde dikey klip buyuk olur, uzun metinde kuculur.
 - Efekt sesleri (buton, gecis) once kendi basina sinirlanir (`alimiter`), sonra karisir: yuksek sesli kliplerde ana ses ezilmez.
