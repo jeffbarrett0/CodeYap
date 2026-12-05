@@ -118,18 +118,18 @@ test.describe('ClipForge arayüzü (tarayıcı modu, sahte ana süreç)', () => 
     await page.getByTestId('undo').click()
     await expect(v1).toHaveCount(1)
 
-    // Delete YALNIZCA seçili klibi siler: bağlı ses/diğer klipler kalır
+    // Delete bağlı sesiyle birlikte siler (videoyu silince şarkısı/sesi geride kalmaz)
     await v1.first().click()
     await page.keyboard.press('Delete')
     await expect(v1).toHaveCount(0)
-    await expect(page.getByTestId('lane-A1').getByTestId('clip')).toHaveCount(1)
+    await expect(page.getByTestId('lane-A1').getByTestId('clip')).toHaveCount(0)
     await page.keyboard.press('Control+z')
     await expect(v1).toHaveCount(1)
-    // Shift+Delete bağlı klipleriyle birlikte siler
+    // Shift+Delete YALNIZCA seçili klibi siler: bağlı ses kalır
     await v1.first().click()
     await page.keyboard.press('Shift+Delete')
     await expect(v1).toHaveCount(0)
-    await expect(page.getByTestId('lane-A1').getByTestId('clip')).toHaveCount(0)
+    await expect(page.getByTestId('lane-A1').getByTestId('clip')).toHaveCount(1)
     await page.keyboard.press('Control+z')
     await expect(v1).toHaveCount(1)
   })

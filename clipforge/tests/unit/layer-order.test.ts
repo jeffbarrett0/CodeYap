@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { moveClip } from '../../src/shared/timeline/ops'
+import { deleteClip, moveClip, splitClip } from '../../src/shared/timeline/ops'
 import { cmd } from '../../src/shared/timeline/commands'
 import { clipForTrack, clipsForVideoWithAudio } from '../../src/shared/timeline/create'
 import { createDefaultTimeline, drawOrder } from '../../src/shared/timeline/model'
@@ -44,5 +44,18 @@ describe('katman sırası ve izler arası taşıma', () => {
     const t2 = cmd.addTrack({ id: 'L9', name: 'Yeni', kind: 'video', role: 'screen' }).do(tl)
     expect(drawOrder(t2).filter((t) => t.kind !== 'audio').at(-1)!.id).toBe('L9')
     expect(cmd.setFrontLast(false).do(tl).frontLast).toBe(false)
+  })
+
+  it('şarkı senaryosu: video bölünüp ortadaki parça silinince BAĞLI SESİ de gider (ses katmanında artakalmaz)', () => {
+    let tl = createDefaultTimeline({ frontLast: true })
+    tl = withVideo(tl, 'V2', 0)
+    const v = () => tl.tracks.find((t) => t.id === 'V2')!.clips
+    tl = splitClip(tl, v()[0].id, 25)
+    tl = splitClip(tl, v().find((c) => c.start >= 25)!.id, 50)
+    const mid = v().find((c) => Math.abs(c.start - 25) < 1e-6)!
+    tl = deleteClip(tl, mid.id) // varsayılan: bağlı grup birlikte
+    expect(v().map((c) => Math.round(c.start))).toEqual([0, 50])
+    const audio = tl.tracks.filter((t) => t.kind === 'audio').flatMap((t) => t.clips).map((c) => Math.round(c.start)).sort((a, b) => a - b)
+    expect(audio).toEqual([0, 50]) // 25–50 arası ses YOK
   })
 })

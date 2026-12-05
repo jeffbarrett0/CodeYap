@@ -236,8 +236,8 @@ interface State {
   canRedo(): boolean
   select(ids: string[]): void
   splitAtPlayhead(): void
-  /** Seçili klibi siler. Varsayılan: YALNIZCA seçili klip; `withLinked` (Shift+Delete) bağlı görüntü/ses klipleriyle birlikte */
-  deleteSelection(withLinked?: boolean): void
+  /** Seçili klibi siler. Varsayılan: BAĞLI görüntü/ses klipleriyle birlikte (videoyu silince sesi de gider; kullanıcı: "şarkı kısılmasına rağmen duyuluyor"); `onlySelected` (Shift+Delete) yalnızca seçili klibi */
+  deleteSelection(onlySelected?: boolean): void
   deleteCaption(id: string): void
   /** Altyazıları toplu siler (tek geri alma adımı); ids verilmezse hepsi */
   deleteCaptions(ids?: string[]): void
@@ -794,10 +794,14 @@ export const useStore = create<State>()((set, get) => {
         get().exec(cmd.split(id, playhead))
       }
     },
-    deleteSelection(withLinked = false) {
+    deleteSelection(onlySelected = false) {
       const { selection } = get()
       if (selection.length === 0) return
-      get().exec(selection.length === 1 ? cmd.remove(selection[0], false, !withLinked) : cmd.removeMany(selection, !withLinked))
+      // TEK klip seçiliyse bağlı sesiyle/görüntüsüyle birlikte; birden çok klip bilerek seçildiyse (katman seç, kutuyla seç, Ctrl+A) yalnızca seçilenler
+      const tlNow = get().project.timeline
+      const one = selection.length === 1 ? tlNow.tracks.find((t) => t.clips.some((c) => c.id === selection[0])) : undefined
+      // TEK VİDEO klibi seçiliyse bağlı sesiyle birlikte silinir; ses/diğer klip ya da çoklu seçim (katman seç, kutu, Ctrl+A) yalnızca seçilenleri siler
+      get().exec(selection.length === 1 ? cmd.remove(selection[0], false, onlySelected || one?.kind !== 'video') : cmd.removeMany(selection, true))
       set({ selection: [] })
     },
     deleteCaptions(ids) {

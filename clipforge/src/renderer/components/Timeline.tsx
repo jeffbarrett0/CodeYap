@@ -215,7 +215,7 @@ export function Timeline() {
         <button className="btn sm icon" onClick={redo} disabled={!useStore.getState().canRedo()} title="Yinele (Ctrl+Shift+Z)" aria-label="Yinele" data-testid="redo">↷</button>
         <span className="tl-sep" />
         <button className="btn sm" onClick={splitAtPlayhead} title="Oynatma başlığında böl (S)" data-testid="split">✂ Böl</button>
-        <button className="btn sm danger" onClick={(e) => deleteSelection(e.shiftKey)} disabled={selection.length === 0} title="Seçili klibi sil (Delete). Bağlı görüntü/ses klipleriyle birlikte: Shift+Delete" data-testid="delete">Sil</button>
+        <button className="btn sm danger" onClick={(e) => deleteSelection(e.shiftKey)} disabled={selection.length === 0} title="Seçili klibi BAĞLI sesiyle/görüntüsüyle birlikte siler (Delete). Yalnızca seçili klibi silmek için: Shift+Delete" data-testid="delete">Sil</button>
         <button className="btn sm" onClick={() => useStore.getState().selectAllClips()} title="Tüm klipleri seç (Ctrl+A)" data-testid="select-all-clips">Tümünü seç</button>
         <button className="btn sm danger" onClick={() => useStore.getState().clearClips()} title="Tüm katmanlardaki bütün klipleri siler (kilitli izler hariç; Ctrl+Z geri alır)" data-testid="clear-clips">Tümünü sil</button>
         <button className="btn sm" onClick={() => useStore.getState().joinSelected()} title="Seçili klibi hemen sonraki, kaynakta kesintisiz devam eden klibiyle birleştirir" data-testid="join">⇄ Birleştir</button>
