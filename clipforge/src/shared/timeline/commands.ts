@@ -30,6 +30,8 @@ export const cmd = {
   removeMany: (ids: ID[], single = true, label = 'Toplu sil'): TimelineCommand => makeCommand(label, (t) => ids.reduce((acc, id) => ops.deleteClip(acc, id, false, single), t)),
   updateClip: (clipId: ID, patch: Partial<Clip>, coalesce = false): TimelineCommand =>
     makeCommand('Klip özelliği', (t) => ops.updateClip(t, clipId, patch), coalesce ? `upd:${clipId}:${Object.keys(patch).join(',')}` : undefined),
+  /** Birden çok klibe tek geri alma adımında özellik yazar */
+  batchUpdate: (items: { id: ID; patch: Partial<Clip> }[], label = 'Klip özelliği'): TimelineCommand => makeCommand(label, (t) => items.reduce((acc, it) => ops.updateClip(acc, it.id, it.patch), t)),
   /** Seçili kliplerin sesini kapat/aç (muted verilmezse tersine çevirir); tek geri alma adımı */
   mute: (ids: ID[], muted?: boolean): TimelineCommand => makeCommand(muted === false ? 'Sesi aç' : 'Sesi kapat', (t) => ops.setClipsMuted(t, ids, muted)),
   /** Video klibinin bağlı sesini ayırır (ses ayrı katmanda kendi başına kalır) */

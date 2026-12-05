@@ -48,4 +48,35 @@ describe('Ses ekle: eklenen ses dışa aktarılan videoda DUYULUR', () => {
     expect(mean(1.5, 2)).toBeGreaterThan(-40)
     expect(mean(0, 0.8)).toBeLessThan(-60)
   }, 180_000)
+
+  it('Fade in / fade out: eklenen sesin başı yumuşak açılır, sonu yumuşak kısılır (dışa aktarmada)', async () => {
+    const vid = join(tmp, 'sessiz.mp4')
+    const wav = join(tmp, 'muzik.wav')
+    const env = { userDataDir: join(tmp, 'ud') }
+    const svc = await makeService(env)
+    const s = await Session.create(join(tmp, 'fade.clipforge'), 'fade', svc)
+    for (const id of svc.importMedia([vid, wav])) await waitTask(svc, id, 'içe aktarma')
+    const assets = [...svc.assets.values()]
+    const v = assets.find((a) => a.path === vid)!
+    const m = assets.find((a) => a.path === wav)!
+    s.project = { ...s.project, assets: [v, m] }
+    const { clipsForVideoWithAudio } = await import('../../src/shared/timeline/create')
+    const r = clipsForVideoWithAudio(v, s.timeline.tracks.find((t) => t.id === 'V1')!, s.timeline.tracks, { at: 0 })
+    if ('error' in r) throw new Error(r.error)
+    s.apply(cmd.addClips(r.items, 'v'))
+    const c = clipForTrack(m, { id: 'AM', kind: 'audio', role: 'mix' }, { at: 1, duration: m.durationSec })
+    if ('error' in c) throw new Error(c.error)
+    s.apply(cmd.addAudioClip({ id: 'AM', name: 'Eklenen ses' }, c.clip))
+    s.apply(cmd.batchUpdate([{ id: c.clip.id, patch: { fx: { fadeIn: 2, fadeOut: 1.5 } } }]))
+    const out = join(tmp, 'fade.mp4')
+    const options = optionsFromPreset('youtube')
+    const id = svc.exportStart({ fast: true, name: 'fade', timeline: { ...s.timeline, aspect: options.aspect }, assets: s.project.assets, options, range: { start: 0, end: timelineDuration(s.timeline) }, outputPath: out })
+    await waitTask(svc, id, 'dışa aktarma')
+    const mean = (ss: number, t: number) => Number(/mean_volume: (-?[\d.]+) dB/.exec(spawnSync(ffm, ['-v', 'info', '-ss', String(ss), '-t', String(t), '-i', out, '-vn', '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' }).stderr)?.[1])
+    const start = mean(1, 0.4) // fade in başı: çok kısık
+    const mid = mean(2.8, 1) // ortası: tam ses
+    const end = mean(4.6, 0.4) // fade out sonu: kısık
+    expect(mid - start).toBeGreaterThan(10)
+    expect(mid - end).toBeGreaterThan(8)
+  }, 180_000)
 })

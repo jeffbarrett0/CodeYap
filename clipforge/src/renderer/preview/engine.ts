@@ -113,7 +113,14 @@ export class PreviewEngine {
           a.setAttribute('data-src', src)
           a.src = src
         }
-        a.volume = c.muted ? 0 : Math.min(1, Math.max(0, track.volume * c.volume))
+        // giriş/çıkış (fade) önizlemede de duyulur
+        const rel = t - c.start
+        const fi = c.fx?.fadeIn ?? 0
+        const fo = c.fx?.fadeOut ?? 0
+        let fade = 1
+        if (fi > 0) fade = Math.min(fade, Math.max(0, rel / fi))
+        if (fo > 0) fade = Math.min(fade, Math.max(0, (clipDuration(c) - rel) / fo))
+        a.volume = c.muted ? 0 : Math.min(1, Math.max(0, track.volume * c.volume * fade))
         this.align(a, target - (this.denoiseVariant(c, c.audioStream ?? 0) ? 0 : this.proxyOffset(assets, c, 'audio', c.audioStream ?? 0)), playing, rate, c.id)
       }
     }

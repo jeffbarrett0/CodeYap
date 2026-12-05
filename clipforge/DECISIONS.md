@@ -656,3 +656,6 @@ Kullanıcı: videoyu aşağı (Video 2'ye) çekemiyor; ses (MP3) bölgesi sol li
 
 ## 127. Video silinince bağlı sesi de gider
 Kullanıcı: şarkıyı (Video 2) 25–50 sn arası kısıp ortadaki parçayı sildi ama şarkı hâlâ duyuluyor. Neden: 'Sil' yalnızca seçili klibi siliyordu (§ eski karar); videonun bağlı ses klibi ses katmanında kalıyordu. Şimdi TEK video klibi seçiliyse bağlı sesiyle birlikte silinir; yalnızca seçileni silmek için Shift+Delete; ses klibi ya da çoklu seçim (katman/kutu/Ctrl+A) yalnızca seçilenleri siler.
+
+## 128. Ses fade in / fade out
+Kullanıcı: sese fade in/out seçeneği. Mevcut kaydırıcılar (Klip→Ses) bulunamıyordu ve önizlemede duyulmuyordu → araç çubuğuna hızlı seçiciler, önizleme motoruna fade kazancı; dışa aktarma zaten afade kullanıyordu (gerçek ffmpeg testiyle doğrulandı).

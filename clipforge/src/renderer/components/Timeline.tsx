@@ -22,6 +22,8 @@ interface DragState {
   moved: boolean
 }
 
+const FADE_STEPS = [0, 0.5, 1, 2, 3, 5]
+
 export function Timeline() {
   const { project, selection, select, playhead, setPlayhead, zoom, setZoom, exec, undo, redo, historyVersion, splitAtPlayhead, deleteSelection, playing, setPlaying, viewMode, setViewMode } = useStore()
   const tl = project.timeline
@@ -226,6 +228,17 @@ export function Timeline() {
         <button className={`btn sm${showAudioLanes ? ' active' : ''}`} onClick={() => useStore.getState().toggleAudioLanes()} title="Ses katmanlarını (A1/A2…) aşağıda ayrı satır olarak göster/gizle. Gizliyken ses, görüntü klibinin üzerinde dalga olarak görünür; seviyesini çizgiyi sürükleyerek ayarlarsınız" data-testid="toggle-audio-lanes">♪ Ses katmanları</button>
         <button className="btn sm" onClick={() => useStore.getState().toggleMuteSelection()} disabled={selection.length === 0} title="Seçili klibin sesini kapatır/açar (M). Video klibi seçiliyse bağlı sesi kapanır; görüntü kalır. Ctrl+Z geri alır" data-testid="mute-clip">{mutedState(tl, selection) === true ? '🔊 Sesi aç' : '🔇 Sesi kapat'}</button>
         <button className="btn sm" onClick={() => useStore.getState().exec(cmd.setFrontLast(!tl.frontLast))} title={tl.frontLast ? 'Şu an: alttaki katman ÖNDE (Video 2, Video 1\'in önünde). Tıklayınca üstteki katman öne geçer' : 'Şu an: üstteki katman ÖNDE (Video 1, Video 2\'nin önünde). Tıklayınca alttaki katman (Video 2) öne geçer'} data-testid="front-order">{tl.frontLast ? '⬇ Alttaki önde' : '⬆ Üstteki önde'}</button>
+        {(['in', 'out'] as const).map((w) => {
+          const c0 = audioCarriersOf(tl, selection)[0]
+          const cur = (w === 'in' ? c0?.fx?.fadeIn : c0?.fx?.fadeOut) ?? 0
+          return (
+            <select key={w} className="tl-select" disabled={!c0} value={FADE_STEPS.includes(cur) ? cur : -1} onChange={(e) => useStore.getState().setAudioFade(w, Number(e.target.value))} aria-label={w === 'in' ? 'Ses girişi (fade in)' : 'Ses çıkışı (fade out)'} title={w === 'in' ? 'Seçili sesin başını yumuşak açar (fade in)' : 'Seçili sesin sonunu yumuşak kısar (fade out)'} data-testid={`fade-${w}`}>
+              <option value={0}>{w === 'in' ? '🔈 Fade in: yok' : '🔉 Fade out: yok'}</option>
+              {FADE_STEPS.filter((x) => x > 0).map((x) => <option key={x} value={x}>{w === 'in' ? '🔈 Fade in' : '🔉 Fade out'}: {x} sn</option>)}
+              {!FADE_STEPS.includes(cur) && <option value={-1} disabled>{w === 'in' ? 'Fade in' : 'Fade out'}: {cur.toFixed(1)} sn (özel)</option>}
+            </select>
+          )
+        })}
         <button className="btn sm" onClick={() => void useStore.getState().addAudioFile()} title="Bilgisayardan bir ses dosyası (müzik, efekt, anlatım) seçip oynatma başlığının olduğu yere ekler. Ayrı bir ses katmanına girer; sesini klip ayarlarından kısıp açabilirsiniz" data-testid="add-audio">＋ Ses ekle</button>
         <select className="tl-select" title="Çağrı butonunu (abone ol / takip et) oynatma başlığının olduğu yere ekler: yeşil perde şeffaflaşır, buton alttan yükselir ve sesi gelir" value="" onChange={(e) => { const v = e.target.value; e.target.value = ''; if (v) void useStore.getState().addCtaButton(v) }} aria-label="Çağrı butonu ekle" data-testid="cta-add">
           <option value="">＋ Çağrı butonu</option>

@@ -15,7 +15,7 @@ import { timelineWords } from '@shared/timeline/transcript'
 import { clipForTrack, clipItemsForSource, clipsForVideoWithAudio, retargetItems } from '@shared/timeline/create'
 import { CTA_AUDIO_VOLUME } from '@shared/voicelevel'
 import { ctaRect } from '@shared/cta'
-import { mutedState, removeClipsOfAsset } from '@shared/timeline/ops'
+import { audioCarriersOf, mutedState, removeClipsOfAsset } from '@shared/timeline/ops'
 import { clipEnd, createDefaultTimeline, findClip, groupMembers, nearestAspect, newId, timelineDuration } from '@shared/timeline/model'
 import { optionsFromPreset, exportWarnings } from '@shared/export/presets'
 import { EXPORT_PRESETS } from '@shared/export/presets'
@@ -283,6 +283,8 @@ interface State {
   addCtaButton(id: string): Promise<void>
   /** Bilgisayardan bir ses dosyası (müzik/efekt/anlatım) seçtirir ve oynatma başlığına ayrı bir ses katmanı olarak ekler */
   addAudioFile(): Promise<void>
+  /** Seçili klibin (video klibiyse bağlı sesinin) ses girişi/çıkışı (fade in/out, sn; 0 = yok) */
+  setAudioFade(which: 'in' | 'out', sec: number): void
   /** Zaman çizelgesinde ekrana getirilecek katman (yeni eklenen ses katmanı gözükmeyen yerde kalmasın) */
   focusTrack: string | null
   clearFocusTrack(): void
@@ -1047,6 +1049,14 @@ export const useStore = create<State>()((set, get) => {
       set({ showAudioLanes: v })
     },
     focusTrack: null,
+    setAudioFade(which, sec) {
+      const s = get()
+      const tl = s.project.timeline
+      const carriers = audioCarriersOf(tl, s.selection)
+      if (carriers.length === 0) return s.toast('info', 'Önce sesini yumuşatmak istediğiniz klibi (ses ya da sesli video) seçin.')
+      const key = which === 'in' ? 'fadeIn' : 'fadeOut'
+      get().exec(cmd.batchUpdate(carriers.map((c) => ({ id: c.id, patch: { fx: { ...c.fx, [key]: sec > 0 ? sec : undefined } } })), which === 'in' ? 'Ses girişi' : 'Ses çıkışı'))
+    },
     clearFocusTrack() {
       set({ focusTrack: null })
     },

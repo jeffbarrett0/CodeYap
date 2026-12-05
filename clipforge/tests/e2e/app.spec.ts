@@ -1366,6 +1366,22 @@ test.describe('ClipForge arayüzü (tarayıcı modu, sahte ana süreç)', () => 
     await expect(page.getByTestId('front-order')).toContainText('Alttaki önde')
   })
 
+  test('Ses fade in / fade out: araç çubuğundan seçilir, geri alınır; klip seçili değilse kapalı', async ({ page }) => {
+    await page.addInitScript(() => ((window as unknown as { __mock: { openFile: string } }).__mock = { openFile: '/muzik/fon-muzigi.mp3' }))
+    await boot(page)
+    await page.getByTestId('mode-timeline').click()
+    await expect(page.getByTestId('fade-in')).toBeDisabled()
+    await page.getByTestId('add-audio').click() // eklenen ses seçili gelir
+    await expect(page.getByTestId('toast').filter({ hasText: 'fon-muzigi.mp3' })).toBeVisible()
+    await page.getByTestId('fade-in').selectOption('2')
+    await page.getByTestId('fade-out').selectOption('3')
+    await expect(page.getByTestId('fade-in')).toHaveValue('2')
+    await expect(page.getByTestId('fade-out')).toHaveValue('3')
+    await page.keyboard.press('Control+z')
+    await expect(page.getByTestId('fade-out')).toHaveValue('0')
+    await expect(page.getByTestId('fade-in')).toHaveValue('2')
+  })
+
   test('Ses ekle: bilgisayardan ses dosyası seçilir → ayrı "Eklenen ses" katmanına oynatma başlığında eklenir; ikinci ses üst üste binerse yeni katman; Ctrl+Z geri alır', async ({ page }) => {
     await page.addInitScript(() => ((window as unknown as { __mock: { openFile: string } }).__mock = { openFile: '/muzik/fon-muzigi.mp3' }))
     await boot(page)
