@@ -41,6 +41,15 @@ export interface Chapter {
   title: string
 }
 
+/** ffprobe renk alanları (ör. space=bt2020nc, transfer=arib-std-b67, range=tv|pc) */
+export interface SourceColor {
+  space?: string
+  primaries?: string
+  transfer?: string
+  range?: string
+  bits?: number
+}
+
 export interface MediaAsset {
   id: ID
   name: string
@@ -57,6 +66,8 @@ export interface MediaAsset {
   videoCodec?: string
   videoProfile?: string
   pixelFormat?: string
+  /** Kaynağın renk bilgisi (dışa aktarmada BT.709'a doğru dönüştürmek için) */
+  color?: SourceColor
   bitrate?: number
   sizeBytes: number
   audioStreams: AudioStreamInfo[]
@@ -445,6 +456,8 @@ export interface ExportOptions {
   voiceLift?: boolean
   /** HAZIR video kodlayıcı argümanları (ekran kartı vb.; ana süreç hesaplar). Verilmezse libx264 + crf/preset kullanılır. */
   videoCodecArgs?: string[]
+  /** ffmpeg'de zscale (libzimg) var mı — HDR/renk dönüşümü için (ana süreç algılar) */
+  hasZscale?: boolean
 }
 
 export interface ExportJob {

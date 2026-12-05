@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path'
 import { buildExportPlan } from '../shared/export/plan'
 import { resolveExportFps } from '../shared/export/presets'
 import type { ExportRequest } from '../shared/ipc'
-import { runFfmpeg, ToolError } from './ffmpeg'
+import { probeColor } from '../shared/media/probe'
+import { ffprobeJson, runFfmpeg, runTool, ToolError } from './ffmpeg'
 import type { MediaTools } from './media/import'
 
 /**
@@ -29,11 +30,41 @@ export async function runExport(
   }
 }
 
+const zscaleCache = new Map<string, Promise<boolean>>()
+/** ffmpeg derlemesinde zscale (libzimg) var mı — HDR/renk dönüşümü için */
+export function hasZscale(ffmpeg: string): Promise<boolean> {
+  let p = zscaleCache.get(ffmpeg)
+  if (!p) {
+    p = runTool(ffmpeg, ['-hide_banner', '-filters'], { collectStdout: true }).then((r) => /\bzscale\b/.test(r.stdout), () => false)
+    zscaleCache.set(ffmpeg, p)
+  }
+  return p
+}
+
+/** Renk bilgisi kayıtlı olmayan (eski projeler) videoları yeniden çözümler: dışa aktarma rengi doğru dönüştürsün */
+async function fillColor(assets: ExportRequest['assets'], ffprobe: string, signal?: AbortSignal): Promise<void> {
+  await Promise.all(
+    assets
+      .filter((a) => a.kind === 'video' && !a.color)
+      .map(async (a) => {
+        try {
+          const v = (await ffprobeJson(ffprobe, a.path, signal)).streams?.find((s) => s.codec_type === 'video')
+          if (v) a.color = probeColor(v)
+        } catch {
+          /* renk bilinmiyorsa dönüştürme yapılmaz */
+        }
+      })
+  )
+}
+
 async function runExportOnce(
   req: ExportRequest,
   tools: MediaTools,
   opts: { signal?: AbortSignal; progress?: (f: number, msg?: string) => void; resourcesDir?: string }
 ): Promise<{ outputPath: string; warnings: string[] }> {
+  req = { ...req, assets: req.assets.map((a) => ({ ...a })) }
+  await fillColor(req.assets, tools.ffprobe, opts.signal)
+  req = { ...req, options: { ...req.options, hasZscale: await hasZscale(tools.ffmpeg) } }
   const byId = new Map(req.assets.map((a) => [a.id, a]))
   const missing = req.assets.filter((a) => a.missing)
   if (missing.length) throw new ToolError(`Kaynak medya bulunamadı: ${missing.map((m) => m.name).join(', ')}. Dosyaları yeniden bağlayın.`)

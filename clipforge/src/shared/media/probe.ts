@@ -15,6 +15,11 @@ export interface FfprobeStream {
   width?: number
   height?: number
   pix_fmt?: string
+  color_space?: string
+  color_primaries?: string
+  color_transfer?: string
+  color_range?: string
+  bits_per_raw_sample?: string
   r_frame_rate?: string
   avg_frame_rate?: string
   duration?: string
@@ -25,6 +30,10 @@ export interface FfprobeStream {
 }
 
 export type ProbedMedia = Omit<MediaAsset, 'id' | 'path' | 'name' | 'importedAt' | 'transcriptionTrack' | 'audioMap'>
+
+export function probeColor(v: FfprobeStream): { space?: string; primaries?: string; transfer?: string; range?: string; bits?: number } {
+  return { space: v.color_space, primaries: v.color_primaries, transfer: v.color_transfer, range: v.color_range, bits: Number(v.bits_per_raw_sample) || undefined }
+}
 
 function frac(s?: string): number {
   if (!s) return 0
@@ -130,6 +139,7 @@ export function parseProbe(probe: FfprobeJson, fileName: string, headBytes?: Uin
     videoCodec: video?.codec_name,
     videoProfile: video?.profile,
     pixelFormat: video?.pix_fmt,
+    color: video && !image ? probeColor(video) : undefined,
     bitrate: Number(probe.format?.bit_rate) || undefined,
     sizeBytes: Number(probe.format?.size) || 0,
     audioStreams: image ? [] : audioStreams,

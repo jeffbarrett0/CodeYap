@@ -1,3 +1,4 @@
+import { colorFixFilter } from './color'
 import { CTA_AUDIO_VOLUME, VOICE_LEVEL_FILTER } from '../voicelevel'
 import { localizeCaptions } from '../timeline/captions'
 import { adjustFilter } from '../adjust'
@@ -17,7 +18,7 @@ export interface ExportPlan {
   needsRnnoise?: boolean
 }
 
-type AssetLookup = (id: ID) => Pick<MediaAsset, 'path' | 'kind' | 'audioStreams'> & Partial<Pick<MediaAsset, 'width' | 'height'>> | undefined
+type AssetLookup = (id: ID) => Pick<MediaAsset, 'path' | 'kind' | 'audioStreams'> & Partial<Pick<MediaAsset, 'width' | 'height' | 'color' | 'pixelFormat'>> | undefined
 
 interface Piece {
   clip: Clip
@@ -121,6 +122,7 @@ export function buildExportPlan(
   const warnings: string[] = []
 
   const inputs: string[][] = []
+  const colorFix = new Map<number, string>()
   const addInput = (p: Piece, image = false): number | null => {
     const a = assetOf(p.clip.assetId)
     if (!a) {
@@ -130,6 +132,10 @@ export function buildExportPlan(
     const path = a.path.startsWith('-') ? `./${a.path}` : a.path
     // Durağan görsel: döngüye alınır ve klip süresince akıtılır
     inputs.push(image ? ['-loop', '1', '-framerate', String(fps), '-t', f3(p.dur), '-i', path] : ['-ss', f3(p.srcIn), '-t', f3(p.dur), '-i', path])
+    if (!image && a.kind === 'video') {
+      const fix = colorFixFilter(a.color, a.pixelFormat, !!o.hasZscale)
+      if (fix) colorFix.set(inputs.length - 1, fix)
+    }
     return inputs.length - 1
   }
   const usePlacement = tl.tracks.some((t) => t.placement)
@@ -293,6 +299,17 @@ export function buildExportPlan(
   }
   lines.push(`[amix]${o.normalizeAudio ? 'loudnorm=I=-14:TP=-1.5:LRA=11,' : ''}alimiter=limit=0.95,apad=whole_dur=${f3(D)},atrim=0:${f3(D)}[aout]`)
 
+  // kaynak rengi BT.709 değilse (HDR, BT.601/2020, tam aralık): o girişin tüketicileri dönüştürülmüş kopyayı okur
+  for (const [idx, fix] of colorFix) {
+    let used = false
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].includes(`[${idx}:v]`)) {
+        used = true
+        lines[i] = lines[i].split(`[${idx}:v]`).join(`[cn${idx}]`)
+      }
+    }
+    if (used) lines.push(`[${idx}:v]${fix}[cn${idx}]`)
+  }
   files.push({ name: 'filters.txt', content: lines.join(';\n') + '\n' })
 
   // crf açıkken bitrate yalnızca ÜST SINIRDIR (kaliteyi crf belirler); crf=0 ise hedef bitrate
