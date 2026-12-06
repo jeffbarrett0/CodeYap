@@ -4,7 +4,7 @@
  * Yüz alanı = karenin üst `faceShare` kısmı (Auto Clips varsayılanı %41,5); şerit yüz/ekran birleşim çizgisine ortalı durduğu için
  * şeridin alt-yarısı yüz alanına taşar: `stripCut` açıkken kesim çizgisi şeridin üst kenarının biraz üstüne çekilir.
  */
-export type FaceTrimShape = 'asis' | 'square' | 'horizontal' | 'vertical'
+export type FaceTrimShape = 'asis' | 'square' | 'horizontal' | 'vertical' | 'corner'
 
 export interface FaceTrimOptions {
   /** yüz alanının kare yüksekliğine oranı (0.2–0.7) */
@@ -20,8 +20,12 @@ export const FACE_TRIM_SHAPES: { id: FaceTrimShape; label: string }[] = [
   { id: 'asis', label: 'Olduğu gibi (yalnızca üst bölge, büyütme yok — en net)' },
   { id: 'square', label: 'Kare (1:1, yüz ortada kırpılır)' },
   { id: 'horizontal', label: 'Yatay 16:9 (1920×1080; büyütülür)' },
-  { id: 'vertical', label: 'Dikey 9:16 (1080×1920; çok büyütülür, keskinlik düşer)' }
+  { id: 'vertical', label: 'Dikey 9:16 (1080×1920; çok büyütülür, keskinlik düşer)' },
+  { id: 'corner', label: 'Yatay video: yalnızca sağ alttaki yüz kutusu (büyütme yok, en net)' }
 ]
+
+/** Yatay videoda sağ alttaki yüz kamerası (Auto Clips'in ölçülen varsayılan kutusuyla aynı; kare oranları) */
+export const CORNER_FACE_BOX = { x: 0.703, y: 0.606, w: 0.297, h: 0.375 }
 
 /** Şerit görüntüsünün (resources/overlays/sosyal-medya.png) genişlik/yükseklik oranı ve kare genişliğine oranı (Auto Clips ile aynı) */
 export const STRIP_RATIO = 1801 / 160
@@ -40,9 +44,19 @@ export interface FaceTrimGeometry {
   outH: number
   /** yüz alanının (şerit payı düşülmüş) yüksekliği */
   faceH: number
+  /** true: kesim bir köşe kutusu (önizlemede çizgi yerine dikdörtgen çizilir) */
+  box?: boolean
 }
 
 export function faceTrimGeometry(W: number, H: number, o: FaceTrimOptions): FaceTrimGeometry {
+  if (o.shape === 'corner') {
+    const b = CORNER_FACE_BOX
+    const cropW = Math.min(even(W * b.w), even(W))
+    const cropH = Math.min(even(H * b.h), even(H))
+    const cropX = Math.min(even(W * b.x), even(W) - cropW)
+    const cropY = Math.min(even(H * b.y), even(H) - cropH)
+    return { cropW, cropH, cropX, cropY, outW: cropW, outH: cropH, faceH: cropH, box: true }
+  }
   const share = Math.min(0.7, Math.max(0.2, o.faceShare))
   const seam = share * H
   // şerit birleşim çizgisine ortalı: yarısı yüz alanına taşar (+ küçük güvenlik payı)

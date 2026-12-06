@@ -131,19 +131,19 @@ export function SportPlusDialog() {
         {video && (
           <>
             <div className="row wrap" style={{ gap: 12, alignItems: 'center' }}>
-              <label className="row" style={{ gap: 6, alignItems: 'center' }}>Yüz alanı yüksekliği (% kare)
+              {shape !== 'corner' && <label className="row" style={{ gap: 6, alignItems: 'center' }}>Yüz alanı yüksekliği (% kare)
                 <button className="btn sm" onClick={() => setShare((v) => Math.max(20, Math.round((v - 0.5) * 10) / 10))} data-testid="sport-share-m">−0,5</button>
                 <Num value={share} step={0.5} min={20} max={70} label="Yüz alanı yüksekliği" onChange={(v) => setShare(Math.round(v * 10) / 10)} />
                 <button className="btn sm" onClick={() => setShare((v) => Math.min(70, Math.round((v + 0.5) * 10) / 10))} data-testid="sport-share-p">+0,5</button>
-              </label>
-              <label className="check"><input type="checkbox" checked={strip} onChange={(e) => setStrip(e.target.checked)} data-testid="sport-strip" /> Ortada sosyal medya şeridi var (onu da kes)</label>
+              </label>}
+              {shape !== 'corner' && <label className="check"><input type="checkbox" checked={strip} onChange={(e) => setStrip(e.target.checked)} data-testid="sport-strip" /> Ortada sosyal medya şeridi var (onu da kes)</label>}
               <label className="row" style={{ gap: 6, alignItems: 'center' }}>Çıkış biçimi
                 <select value={shape} onChange={(e) => setShape(e.target.value as FaceTrimShape)} aria-label="Çıkış biçimi" data-testid="sport-shape">
                   {FACE_TRIM_SHAPES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                 </select>
               </label>
             </div>
-            <div className="hint">Kırmızı çizgi kesimin yeri: <b>çizginin üstü kalır, altı silinir</b>. Çizgi yüzünüzün altına denk gelmiyorsa yüz alanı yüksekliğini ayarlayın (Auto Clips klibinde varsayılan %41,5).</div>
+            {shape === 'corner' ? <div className="hint" data-testid="sport-corner-hint">Yatay videonuzun <b>sağ alt köşesindeki yüz kutusu</b> (kırmızı çerçeve) kesilir; geri kalan görüntü silinir. Çerçeve yüzünüzü kapsamıyorsa haber verin, konumunu ayarlarım.</div> : <div className="hint">Kırmızı çizgi kesimin yeri: <b>çizginin üstü kalır, altı silinir</b>. Çizgi yüzünüzün altına denk gelmiyorsa yüz alanı yüksekliğini ayarlayın (Auto Clips klibinde varsayılan %41,5).</div>}
             {prev && (
               <div className="col" style={{ gap: 6, padding: 8, border: '1px solid var(--border, #2a3a30)', borderRadius: 8 }} data-testid="sport-trim">
                 <b>Videoyu kes (başlangıç ve bitiş)</b>

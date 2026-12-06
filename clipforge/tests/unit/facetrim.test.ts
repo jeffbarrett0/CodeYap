@@ -98,4 +98,24 @@ describe('SportDeoPlus: MP4\'ten yalnızca yüz', () => {
     const pv = await previewFaceTrim(src, { faceShare: 0.415 }, tools, 2.9)
     expect(pv.result).toMatch(/^data:image\/jpeg/)
   }, 120_000)
+
+  it('yatay video: sağ alt köşe biçimi — geometri + GERÇEK kesim yalnızca köşedeki kutuyu verir', async () => {
+    const g = faceTrimGeometry(1920, 1080, { faceShare: 0.415, stripCut: true, shape: 'corner' })
+    expect(g).toMatchObject({ outW: g.cropW, outH: g.cropH, box: true })
+    expect(g.cropX + g.cropW).toBeLessThanOrEqual(1920)
+    expect(g.cropY + g.cropH).toBeLessThanOrEqual(1080)
+    expect(g.cropX).toBeGreaterThan(1920 * 0.6)
+    expect(g.cropY).toBeGreaterThan(1080 * 0.5)
+    const hsrc = join(tmp, 'yatay.mp4')
+    // yatay kare: her yer mavi, sağ alttaki kutu KIRMIZI
+    execFileSync(ffm, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=blue:s=1920x1080:r=30:d=2', '-f', 'lavfi', '-i', 'sine=frequency=500:sample_rate=48000:duration=2', '-vf', `drawbox=x=${g.cropX}:y=${g.cropY}:w=${g.cropW}:h=${g.cropH}:color=red:t=fill`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', hsrc])
+    const r = await runFaceTrim(hsrc, { shape: 'corner' }, tools)
+    const v = probe(r.outputPath).streams.find((s: any) => s.codec_type === 'video')
+    expect([v.width, v.height]).toEqual([g.outW, g.outH])
+    const px = execFileSync(ffm, ['-v', 'error', '-i', r.outputPath, '-frames:v', '1', '-vf', 'scale=1:1,format=rgb24', '-f', 'rawvideo', '-']) // ortalama renk
+    expect(px[0]).toBeGreaterThan(200) // kırmızı
+    expect(px[2]).toBeLessThan(60) // mavi yok
+    const pv = await previewFaceTrim(hsrc, { shape: 'corner' }, tools, 1)
+    expect(pv.result).toMatch(/^data:image\/jpeg/)
+  }, 120_000)
 })

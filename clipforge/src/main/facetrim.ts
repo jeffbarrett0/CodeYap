@@ -51,7 +51,8 @@ export async function previewFaceTrim(videoPath: string, options: Partial<FaceTr
   try {
     const orig = join(work, 'o.jpg')
     const res = join(work, 'r.jpg')
-    const line = `drawbox=x=0:y=${g.cropY + g.faceH}:w=iw:h=${Math.max(3, Math.round(pr.height / 400))}:color=red@0.95:t=fill,scale=420:-2`
+    const thick = Math.max(3, Math.round(pr.height / 400))
+    const line = `${g.box ? `drawbox=x=${g.cropX}:y=${g.cropY}:w=${g.cropW}:h=${g.cropH}:color=red@0.95:t=${thick}` : `drawbox=x=0:y=${g.cropY + g.faceH}:w=iw:h=${thick}:color=red@0.95:t=fill`},scale=420:-2`
     await runTool(tools.ffmpeg, ['-y', '-v', 'error', '-nostdin', '-ss', at.toFixed(2), '-i', videoPath, '-frames:v', '1', '-vf', line, '-q:v', '4', orig])
     await runTool(tools.ffmpeg, ['-y', '-v', 'error', '-nostdin', '-ss', at.toFixed(2), '-i', videoPath, '-frames:v', '1', '-vf', `${faceTrimFilter(g)},scale=420:-2`, '-q:v', '3', res])
     const url = async (f: string) => `data:image/jpeg;base64,${(await readFile(f)).toString('base64')}`
