@@ -44,3 +44,4 @@ Her gonderi icin kullanici metin + video verir; sen sablonla birlestirip MP4 ure
   Butonun sesi videonun ortalama ses seviyesinden (LUFS) **10 dB KISIK** olacak sekilde otomatik ayarlanir (`QUIETER_DB`); sabit ses seviyesi KULLANMA.
   Buton outro'da calmaz (outro eklenmeden once uygulanir).
 - Cikti dosyasi kullaniciya `SendUserFile` ile gonderilir, sonra commit + push edilir.
+- **Arsiv:** Her gonderi `POST=konu-adi ./build.sh` ile derlenir (ornek `POST=orkun-kokcu-hakeme-kufur`); video `posts/YYYY-MM-DD-konu-adi.mp4` olarak kalici kaydedilir ve `posts/README.md` tablosuna satir eklenir. `post-final.mp4` her seferinde uzerine yazilir, arsiv `posts/` klasorudur. Kullanici "hepsini topla" dedi; bu soruyu tekrar sorma.

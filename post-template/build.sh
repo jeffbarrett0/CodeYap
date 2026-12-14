@@ -12,3 +12,10 @@ if [ -n "${COVER:-}" ]; then
 else
   REF=post.mp4 ./add-outro.sh post-btn.mp4 post-final.mp4
 fi
+
+# POST=konu-adi ./build.sh  -> bitmis videoyu posts/ klasorune tarihli adla da kaydeder (kalici arsiv)
+if [ -n "${POST:-}" ]; then
+  mkdir -p posts
+  cp post-final.mp4 "posts/$(date +%F)-$POST.mp4"
+  echo "Arsivlendi: posts/$(date +%F)-$POST.mp4" >&2
+fi
