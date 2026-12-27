@@ -668,3 +668,5 @@ Kullanıcı yatay video veriyor, sağ en altta yüzü var; Çıkış biçimi'ne 
 
 ## 131. Güncellik kontrolü: Haiku 5.5 uyumu ve paketler
 Model kimliği `claude-haiku-5-5` güncel, değişmedi. Güncel modeller varsayılan olarak düşündüğü ve düşünme `max_tokens`'tan harcandığı için küçük sınırlar (bölüm adı: 150) boş yanıt verebilirdi: sınıra pay eklendi, varsayılan modelde `effort: low`, `refusal` hata sayılır. Paketler aynı ana sürüm içinde güncellendi (`npm update`); kalan `npm audit` uyarıları yalnızca paketleme aracı electron-builder'ın bağımlılıklarında (`--omit=dev` temiz), `--force` eski sürüme düşürdüğü için uygulanmadı.
+
+Sonrasında kalan 8 uyarı da kapatıldı: `package.json` `overrides` ile `tar` 8.2.2, `minimatch` 11.0.28 (yalnızca 9/10 kopyaları), `app-builder-lib` altında `semver` 7.8.x (`npm audit`: 0). `tar` 8 Node 22+ ister (yalnızca paketlemede kullanılır). electron-builder güncellenince bu `overrides` satırları gözden geçirilmeli.
