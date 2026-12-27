@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { buildIdeaPrompt, enhanceIdeas, isCtaText, llmConfigured, parseIdeaJson, sampleTranscript } from '../../src/main/ideas/llm'
+import { ask, buildIdeaPrompt, enhanceIdeas, isCtaText, llmConfigured, parseIdeaJson, sampleTranscript } from '../../src/main/ideas/llm'
 import { DEFAULT_SETTINGS } from '../../src/shared/settings'
 import type { VideoIdea } from '../../src/shared/ideas'
 
@@ -53,6 +53,22 @@ describe('başlık yazan yapay zekâ (isteğe bağlı)', () => {
     expect(ai[0].titles).toHaveLength(3)
     expect(ai[0].hook).toBe('Açılış')
     expect(r.ideas.filter((i) => i.titleSource === 'draft')[0].titles).toEqual(['Taslak'])
+  })
+  it('Anthropic: düşünme bloğu atlanır, yanıta pay bırakılır, ret hata sayılır', async () => {
+    let stop = 'end_turn'
+    let body: { max_tokens: number; output_config?: { effort: string } } | undefined
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+      body = JSON.parse(init.body)
+      return { ok: true, json: async () => ({ stop_reason: stop, content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: 'Bölüm adı' }] }) }
+    }))
+    const s = { ...DEFAULT_SETTINGS, llmProvider: 'anthropic' as const, anthropicApiKey: 'k' }
+    expect(await ask(s, 'soru', undefined, 150)).toBe('Bölüm adı')
+    expect(body?.max_tokens).toBeGreaterThan(1000)
+    expect(body?.output_config?.effort).toBe('low')
+    await ask({ ...s, llmModel: 'claude-haiku-4-5' }, 'soru')
+    expect(body?.output_config).toBeUndefined()
+    stop = 'refusal'
+    await expect(ask(s, 'soru')).rejects.toThrow(/reddetti/)
   })
   it('OpenAI uyumlu: chat/completions çağrılır', async () => {
     const f = vi.fn(async (url: string) => {

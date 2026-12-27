@@ -77,15 +77,26 @@ export async function ask(s: Settings, prompt: string, signal?: AbortSignal, max
   const timeout = AbortSignal.timeout(90_000)
   const sig = signal ? AbortSignal.any([signal, timeout]) : timeout
   if (s.llmProvider === 'anthropic') {
+    const model = s.llmModel || 'claude-haiku-5-5'
+    // Güncel modeller varsayılan olarak "düşünür" ve düşünme de max_tokens'tan harcanır: yanıta yer kalsın diye pay bırakılır
+    const body = {
+      model,
+      max_tokens: maxTokens + 4000,
+      messages: [{ role: 'user', content: prompt }],
+      ...(model === 'claude-haiku-5-5' ? { output_config: { effort: 'low' } } : {})
+    }
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': s.anthropicApiKey, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: s.llmModel || 'claude-haiku-5-5', max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify(body),
       signal: sig
     })
     if (!res.ok) throw new Error(`Anthropic yanıtı: HTTP ${res.status} ${(await res.text()).slice(0, 160)}`)
-    const j = (await res.json()) as { content?: { type: string; text?: string }[] }
-    return (j.content ?? []).map((c) => c.text ?? '').join('')
+    const j = (await res.json()) as { content?: { type: string; text?: string }[]; stop_reason?: string }
+    if (j.stop_reason === 'refusal') throw new Error('Yapay zekâ bu isteği yanıtlamayı reddetti.')
+    const text = (j.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('')
+    if (!text && j.stop_reason === 'max_tokens') throw new Error('Yapay zekâ yanıtı yarıda kaldı (uzunluk sınırı).')
+    return text
   }
   const base = (s.openaiBaseUrl || 'https://api.openai.com/v1').replace(/\/$/, '')
   const res = await fetch(`${base}/chat/completions`, {

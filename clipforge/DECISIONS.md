@@ -665,3 +665,6 @@ Kullanıcı: "videoyu kaydettiğimde normal renginden bambaşka bir renkle kayde
 
 ## 130. SportDeoPlus: yatay videonun sağ alt yüz kutusu
 Kullanıcı yatay video veriyor, sağ en altta yüzü var; Çıkış biçimi'ne "yalnızca o köşeyi kes" eklendi (`corner`, `CORNER_FACE_BOX` = Auto Clips'in ölçülen kamera kutusu; kutu yüzü kapsamazsa sabit değer ayarlanır). Büyütme yok (en net); dikey-videoya özgü yüz alanı/şerit kutuları bu biçimde gizlenir. Test: `facetrim.test.ts` (gerçek ffmpeg).
+
+## 131. Güncellik kontrolü: Haiku 5.5 uyumu ve paketler
+Model kimliği `claude-haiku-5-5` güncel, değişmedi. Güncel modeller varsayılan olarak düşündüğü ve düşünme `max_tokens`'tan harcandığı için küçük sınırlar (bölüm adı: 150) boş yanıt verebilirdi: sınıra pay eklendi, varsayılan modelde `effort: low`, `refusal` hata sayılır. Paketler aynı ana sürüm içinde güncellendi (`npm update`); kalan `npm audit` uyarıları yalnızca paketleme aracı electron-builder'ın bağımlılıklarında (`--omit=dev` temiz), `--force` eski sürüme düşürdüğü için uygulanmadı.
